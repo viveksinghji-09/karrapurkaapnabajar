@@ -1,0 +1,387 @@
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("⚠️ Storage full / save nahi hua")}};
+const inr=n=>"₹"+Math.round(n*100)/100;
+
+/* defaults + saved overrides */
+const DEF={SHOP_NAME,SHOP_TAGLINE,WHATSAPP_NUMBER,DELIVERY_CHARGE,FREE_DELIVERY_ABOVE,MIN_ORDER,UPI_ID,QR_IMAGE_URL,ADMIN_PASSWORD,PROMO_IMAGES:(typeof PROMO_IMAGES!=="undefined"&&Array.isArray(PROMO_IMAGES)?PROMO_IMAGES:(typeof PROMO_IMAGE_URL!=="undefined"&&PROMO_IMAGE_URL?[PROMO_IMAGE_URL]:[]))};
+const _sv=load("kirana_settings",{});
+let S=Object.assign({},DEF,_sv);
+if(!Array.isArray(_sv.PROMO_IMAGES)&&_sv.PROMO_IMAGE_URL)S.PROMO_IMAGES=[_sv.PROMO_IMAGE_URL]; /* purane single-banner se migrate */
+let cats=load("kirana_cats",null)||[...CATEGORIES];
+let products=load("kirana_products",null)||PRODUCTS.map(p=>({...p}));
+let cart=load("kirana_cart",{});
+let cat="All",q="";
+
+const byId=id=>products.find(p=>p.id==id);
+function cleanCart(){for(const id in cart){const p=byId(id);if(!p||!p.inStock||cart[id]<1)delete cart[id]}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2500)}
+const imgHTML=p=>p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🛍️'}))">`:`<div class="ph">🛍️</div>`;
+
+/* promotion slider */
+const ptrack=$("#ptrack");let pTimer,pPause=0;
+const pIdx=()=>ptrack.clientWidth?Math.round(ptrack.scrollLeft/ptrack.clientWidth):0;
+function pDots(){
+  const n=ptrack.children.length,cur=pIdx();
+  $("#pdots").innerHTML=n>1?Array.from({length:n},(_,i)=>`<span class="pd${i===cur?" on":""}"></span>`).join(""):"";
+}
+function pSetup(){
+  const box=$("#promo"),n=ptrack.children.length;
+  clearInterval(pTimer);
+  if(!n){box.style.display="none";return}
+  box.style.display="block";pDots();
+  if(n>1)pTimer=setInterval(()=>{
+    if(Date.now()<pPause||document.hidden)return;
+    ptrack.scrollTo({left:((pIdx()+1)%n)*ptrack.clientWidth,behavior:"smooth"});
+  },4000);
+}
+const isUrl=u=>/^https?:\/\//i.test(u);
+const promoNorm=a=>(Array.isArray(a)?a:[]).map(x=>typeof x==="string"?{img:x.trim(),link:""}:{img:String((x&&x.img)||"").trim(),link:String((x&&x.link)||"").trim()}).filter(x=>x.img).slice(0,5);
+function renderPromo(){
+  clearInterval(pTimer);
+  ptrack.innerHTML="";$("#pdots").innerHTML="";
+  const list=promoNorm(S.PROMO_IMAGES);
+  if(!list.length){$("#promo").style.display="none";return}
+  list.forEach(x=>{
+    const slide=document.createElement(isUrl(x.link)?"a":"div");
+    slide.className="ps";
+    if(isUrl(x.link)){slide.href=x.link;slide.target="_blank";slide.rel="noopener noreferrer"}
+    const im=new Image();im.alt="Promotion";im.draggable=false;
+    im.onload=pSetup;
+    im.onerror=()=>{slide.remove();pSetup()};
+    slide.appendChild(im);ptrack.appendChild(slide);
+    im.src=x.img;
+  });
+}
+ptrack.addEventListener("scroll",()=>{const i=pIdx();document.querySelectorAll("#pdots .pd").forEach((d,j)=>d.classList.toggle("on",j===i))},{passive:true});
+["touchstart","mousedown","wheel"].forEach(ev=>ptrack.addEventListener(ev,()=>{pPause=Date.now()+6000},{passive:true}));
+function applyHeader(){
+  renderPromo();
+  $("#logo").textContent="🛒 "+S.SHOP_NAME;
+  $("#tag").textContent=S.SHOP_TAGLINE;
+  document.title=S.SHOP_NAME;
+}
+
+function renderChips(){
+  const list=["All",...cats];
+  $("#chips").innerHTML=list.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function renderGrid(){
+  const s=q.trim().toLowerCase();
+  const list=products.filter(p=>(cat==="All"||p.category===cat)&&(!s||p.name.toLowerCase().includes(s)||p.category.toLowerCase().includes(s)));
+  $("#empty").style.display=list.length?"none":"block";
+  $("#grid").innerHTML=list.map(p=>{
+    const n=cart[p.id]||0;
+    let act;
+    if(!p.inStock)act=`<span class="khatam">Khatam / खत्म</span>`;
+    else if(n)act=`<div class="step"><button data-dec="${p.id}">−</button><span>${n}</span><button data-inc="${p.id}">+</button></div>`;
+    else act=`<button class="add" data-add="${p.id}">ADD</button>`;
+    return `<div class="card ${p.inStock?"":"out"}">${imgHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div><div class="row"><span class="price">${inr(p.price)}</span>${act}</div></div>`;
+  }).join("");
+}
+function totals(){
+  let sub=0,cnt=0;
+  for(const id in cart){const p=byId(id);if(p){sub+=p.price*cart[id];cnt+=cart[id]}}
+  const del=cnt===0?0:(sub>=S.FREE_DELIVERY_ABOVE?0:S.DELIVERY_CHARGE);
+  return {sub,cnt,del,total:sub+del};
+}
+function renderBar(){
+  const t=totals();
+  $("#bar").classList.toggle("show",t.cnt>0);
+  $("#barL").textContent=`${t.cnt} items | ${inr(t.total)}`;
+}
+function renderCart(){
+  cleanCart();
+  const t=totals();
+  const ids=Object.keys(cart);
+  $("#cartList").innerHTML=ids.length?ids.map(id=>{
+    const p=byId(id),n=cart[id];
+    return `<div class="ci">${imgHTML(p)}<div class="nm">${esc(p.name)}<small>${esc(p.unit)} • ${inr(p.price)}</small></div>
+    <div class="step"><button data-dec="${id}">−</button><span>${n}</span><button data-inc="${id}">+</button></div>
+    <b style="min-width:54px;text-align:right">${inr(p.price*n)}</b></div>`}).join(""):`<p style="text-align:center;color:var(--mu);padding:24px">Cart khali hai / कार्ट खाली है</p>`;
+  $("#bill").innerHTML=`<div><span>Items total / सामान</span><span>${inr(t.sub)}</span></div>
+  <div><span>Delivery / डिलीवरी</span><span>${t.del?inr(t.del):"FREE"}</span></div>
+  ${t.cnt&&t.del?`<div style="font-size:12px;color:var(--mu)"><span>${inr(S.FREE_DELIVERY_ABOVE-t.sub)} aur lo, delivery free!</span></div>`:""}
+  <div class="gt"><span>Grand Total / कुल</span><span>${inr(t.total)}</span></div>`;
+  const w=$("#minWarn");
+  if(t.cnt&&t.sub<S.MIN_ORDER){w.style.display="block";w.textContent=`⚠️ Minimum order ${inr(S.MIN_ORDER)} hai. ${inr(S.MIN_ORDER-t.sub)} ka aur saman jodein. / न्यूनतम ऑर्डर ${inr(S.MIN_ORDER)}`}
+  else w.style.display="none";
+  renderPayBox();
+}
+function refresh(){cleanCart();save("kirana_cart",cart);renderGrid();renderBar();if($("#cartOv").classList.contains("open")){renderCart();if(!Object.keys(cart).length)setTimeout(()=>$("#cartOv").classList.remove("open"),400)}}
+function change(id,d){const p=byId(id);if(!p||!p.inStock)return;cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];refresh()}
+
+/* events */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,#bar");if(!b)return;
+  if(b.dataset.add)change(b.dataset.add,1);
+  else if(b.dataset.inc)change(b.dataset.inc,1);
+  else if(b.dataset.dec)change(b.dataset.dec,-1);
+  else if(b.dataset.cat){cat=b.dataset.cat;renderChips();renderGrid()}
+  else if(b.dataset.close)$("#"+b.dataset.close).classList.remove("open");
+  else if(b.dataset.tab)showTab(b.dataset.tab);
+  else if(b.id==="bar"){renderCart();$("#cartOv").classList.add("open")}
+});
+document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("open")}));
+/* autosuggest: category + products */
+const sug=$("#sug");
+function hideSug(){sug.style.display="none"}
+function showSug(){
+  const s=q.trim().toLowerCase();
+  if(!s){hideSug();return}
+  const rank=t=>{t=String(t).toLowerCase();return t.startsWith(s)?0:t.split(/\s+/).some(w=>w.startsWith(s))?1:t.includes(s)?2:9};
+  const sc=p=>Math.min(rank(p.name),rank(p.category)<9?2:9);
+  const cs=cats.filter(c=>rank(c)<9).sort((a,b)=>rank(a)-rank(b)).slice(0,3);
+  const ps=products.filter(p=>sc(p)<9).sort((a,b)=>sc(a)-sc(b)).slice(0,6);
+  if(!cs.length&&!ps.length){hideSug();return}
+  let h="";
+  if(cs.length)h+=`<div class="sgh">Categories</div>`+cs.map(c=>`<div class="sg" data-sc="${esc(c)}"><span class="sgi">🗂️</span><div class="sgn">${esc(c)}<small>Poori category dekhein</small></div></div>`).join("");
+  if(ps.length)h+=`<div class="sgh">Products</div>`+ps.map(p=>`<div class="sg ${p.inStock?"":"off"}" data-sp="${p.id}">${imgHTML(p)}<div class="sgn">${esc(p.name)}<small>${esc(p.category)} • ${esc(p.unit)}${p.inStock?"":" • Khatam"}</small></div><b>${inr(p.price)}</b></div>`).join("");
+  sug.innerHTML=h;sug.style.display="block";
+}
+$("#search").addEventListener("input",e=>{q=e.target.value;renderGrid();showSug()});
+$("#search").addEventListener("focus",showSug);
+$("#search").addEventListener("keydown",e=>{if(e.key==="Enter"){hideSug();e.target.blur()}else if(e.key==="Escape")hideSug()});
+sug.addEventListener("mousedown",e=>e.preventDefault());
+sug.addEventListener("click",e=>{
+  const it=e.target.closest(".sg");if(!it)return;
+  if(it.dataset.sc){cat=it.dataset.sc;q="";$("#search").value=""}
+  else if(it.dataset.sp){const p=byId(it.dataset.sp);if(!p)return;cat="All";q=p.name;$("#search").value=p.name}
+  renderChips();renderGrid();hideSug();$("#search").blur();
+});
+document.addEventListener("click",e=>{if(!e.target.closest("#sw"))hideSug()});
+
+/* payment box */
+function payMode(){return document.querySelector("input[name=pay]:checked").value}
+function renderPayBox(){
+  const m=payMode(),b=$("#payBox"),t=totals();
+  if(m==="UPI"){
+    b.style.display="block";
+    const link=`upi://pay?pa=${encodeURIComponent(S.UPI_ID)}&pn=${encodeURIComponent(S.SHOP_NAME)}&am=${t.total}&cu=INR`;
+    b.innerHTML=`UPI ID: <b>${esc(S.UPI_ID)}</b><br><a href="${esc(link)}">📲 UPI app me ${inr(t.total)} pay karo</a><br><small>Payment ke baad screenshot WhatsApp par bhejein.</small>`;
+  }else if(m==="QR Scanner"){
+    b.style.display="block";
+    b.innerHTML=S.QR_IMAGE_URL?`QR scan karke <b>${inr(t.total)}</b> pay karein<br><img src="${esc(S.QR_IMAGE_URL)}" alt="QR">`:`QR abhi set nahi hai. UPI ID: <b>${esc(S.UPI_ID)}</b> par pay karein.`;
+    b.innerHTML+=`<br><small>Payment ke baad screenshot WhatsApp par bhejein.</small>`;
+  }else b.style.display="none";
+}
+document.querySelectorAll("input[name=pay]").forEach(r=>r.addEventListener("change",renderPayBox));
+
+/* location */
+let locLink="";
+$("#locBtn").addEventListener("click",()=>{
+  const m=$("#locMsg");
+  if(!navigator.geolocation){m.textContent="❌ Aapka browser location support nahi karta.";return}
+  m.textContent="⏳ Location dhoondh rahe hain...";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    locLink=`https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+    m.textContent="✅ Location mil gayi: "+locLink;
+  },()=>{m.textContent="❌ Location nahi mili. Permission allow karein ya pata likhein."},{enableHighAccuracy:true,timeout:15000});
+});
+
+/* order */
+$("#waBtn").addEventListener("click",()=>{
+  cleanCart();
+  const t=totals(),name=$("#fName").value.trim(),phone=$("#fPhone").value.trim(),addr=$("#fAddr").value.trim(),note=$("#fNote").value.trim();
+  if(!t.cnt)return toast("Cart khali hai / कार्ट खाली है");
+  if(t.sub<S.MIN_ORDER)return toast(`Minimum order ${inr(S.MIN_ORDER)} hai`);
+  if(name.length<2)return toast("Naam likhein / नाम लिखें");
+  if(!/^[6-9]\d{9}$/.test(phone))return toast("Sahi 10 digit phone number likhein");
+  if(addr.length<8)return toast("Pura pata likhein / पूरा पता लिखें");
+  const lines=Object.keys(cart).map((id,i)=>{const p=byId(id),n=cart[id];return `${i+1}. ${p.name} (${p.unit}) x ${n} = ${inr(p.price*n)}`});
+  const msg=[`🛒 *Naya Order - ${S.SHOP_NAME}*`,"",
+   `👤 Naam: ${name}`,`📞 Phone: ${phone}`,`🏠 Pata: ${addr}`,`📍 Location: ${locLink||"Nahi di"}`,"",
+   "*Items:*",...lines,"",
+   `Subtotal: ${inr(t.sub)}`,`Delivery: ${t.del?inr(t.del):"FREE"}`,`*Total: ${inr(t.total)}*`,
+   `💳 Payment: ${payMode()}`,`📝 Note: ${note||"-"}`].join("\n");
+  window.open(`https://wa.me/${S.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank");
+  /* order bhejne ke baad cart khali */
+  cart={};$("#fNote").value="";
+  refresh();
+  toast("✅ Order WhatsApp par bhej diya gaya");
+});
+
+/* ================= ADMIN ================= */
+let taps=0,tapT;
+$("#logo").addEventListener("click",()=>{
+  taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);
+  if(taps>=5){taps=0;const pw=prompt("Admin password:");if(pw===null)return;
+    if(pw===S.ADMIN_PASSWORD){openAdmin()}else toast("❌ Galat password")}
+});
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===id));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===id));
+}
+function openAdmin(){
+  showTab("pProd");clearForm();renderAdm();renderCats();fillSettings();
+  $("#admOv").classList.add("open");
+}
+
+/* --- products --- */
+function fillCatSelect(sel){
+  const cur=$("#aCat").value;
+  $("#aCat").innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join("");
+  if(sel&&cats.includes(sel))$("#aCat").value=sel;else if(cats.includes(cur))$("#aCat").value=cur;
+}
+function clearForm(){
+  $("#aId").value="";$("#aName").value="";$("#aPrice").value="";$("#aUnit").value="";$("#aImg").value="";$("#aStock").checked=true;
+  fillCatSelect();$("#admTitle").textContent="Naya Product Jodo";
+}
+function persist(){save("kirana_products",products);cleanCart();save("kirana_cart",cart);renderGrid();renderBar();renderAdm()}
+function renderAdm(){
+  const f=$("#aFind").value.trim().toLowerCase();
+  const list=products.filter(p=>!f||p.name.toLowerCase().includes(f)||p.category.toLowerCase().includes(f));
+  $("#pCount").textContent=products.length;
+  $("#admList").innerHTML=list.map(p=>`<div class="ar"><div class="nm"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${esc(p.unit)} • ${inr(p.price)} • ${p.inStock?"✅ Stock":"🚫 Khatam"}</small></div>
+  <button data-ae="${p.id}">✏️</button><button data-as="${p.id}">${p.inStock?"🚫":"✅"}</button><button data-ad="${p.id}">🗑️</button></div>`).join("")||`<p class="hint">Koi product nahi.</p>`;
+}
+$("#aFind").addEventListener("input",renderAdm);
+$("#admList").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ae){const p=byId(b.dataset.ae);fillCatSelect(p.category);$("#aId").value=p.id;$("#aName").value=p.name;$("#aPrice").value=p.price;$("#aUnit").value=p.unit;$("#aImg").value=p.image||"";$("#aStock").checked=p.inStock;$("#admTitle").textContent="Edit: "+p.name;$("#admForm").scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.as){const p=byId(b.dataset.as);p.inStock=!p.inStock;persist()}
+  else if(b.dataset.ad){const p=byId(b.dataset.ad);if(confirm(`"${p.name}" delete karein?`)){products=products.filter(x=>x.id!=p.id);persist()}}
+});
+$("#aSave").addEventListener("click",()=>{
+  const name=$("#aName").value.trim(),price=parseFloat($("#aPrice").value),unit=$("#aUnit").value.trim(),category=$("#aCat").value;
+  if(!cats.length)return toast("Pehle Categories tab me category banayein");
+  if(!name||isNaN(price)||price<0||!unit)return toast("Naam, price aur unit zaroori hain");
+  const data={name,category,price,unit,image:$("#aImg").value.trim(),inStock:$("#aStock").checked};
+  const id=$("#aId").value;
+  if(id){Object.assign(byId(id),data)}
+  else{products.push({id:Math.max(0,...products.map(p=>p.id))+1,...data})}
+  persist();clearForm();toast("✅ Save ho gaya");
+});
+$("#aClear").addEventListener("click",clearForm);
+
+/* --- categories --- */
+function saveCats(){save("kirana_cats",cats);if(cat!=="All"&&!cats.includes(cat))cat="All";renderChips();renderGrid();renderCats();fillCatSelect()}
+function renderCats(){
+  $("#catList").innerHTML=cats.map((c,i)=>{
+    const n=products.filter(p=>p.category===c).length;
+    return `<div class="ar"><div class="nm"><b>${esc(c)}</b><br><small>${n} products</small></div>
+    <button data-cu="${i}" ${i===0?"disabled":""}>⬆️</button><button data-ce="${i}">✏️</button><button data-cd="${i}">🗑️</button></div>`}).join("")||`<p class="hint">Koi category nahi.</p>`;
+}
+$("#cAdd").addEventListener("click",()=>{
+  const n=$("#cNew").value.trim();
+  if(!n)return toast("Category ka naam likhein");
+  if(cats.some(c=>c.toLowerCase()===n.toLowerCase()))return toast("Ye category pehle se hai");
+  cats.push(n);$("#cNew").value="";saveCats();toast("✅ Category jud gayi");
+});
+$("#catList").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.cu){const i=+b.dataset.cu;[cats[i-1],cats[i]]=[cats[i],cats[i-1]];saveCats()}
+  else if(b.dataset.ce){
+    const i=+b.dataset.ce,old=cats[i],nn=prompt("Category ka naya naam:",old);
+    if(nn===null)return;const n=nn.trim();
+    if(!n||n===old)return;
+    if(cats.some((c,j)=>j!==i&&c.toLowerCase()===n.toLowerCase()))return toast("Ye naam pehle se hai");
+    cats[i]=n;products.forEach(p=>{if(p.category===old)p.category=n});
+    if(cat===old)cat=n;
+    save("kirana_products",products);saveCats();renderAdm();toast("✅ Naam badal gaya");
+  }
+  else if(b.dataset.cd){
+    const i=+b.dataset.cd,old=cats[i],n=products.filter(p=>p.category===old).length;
+    if(n){
+      if(cats.length<2)return toast("Aakhri category nahi hata sakte jab tak products hain");
+      const to=cats.find(c=>c!==old);
+      if(!confirm(`"${old}" delete karein?\nIske ${n} products "${to}" me chale jaayenge.`))return;
+      products.forEach(p=>{if(p.category===old)p.category=to});
+      save("kirana_products",products);
+    }else if(!confirm(`"${old}" delete karein?`))return;
+    cats.splice(i,1);saveCats();renderAdm();toast("🗑️ Category hat gayi");
+  }
+});
+
+/* --- settings --- */
+let qrTmp="";
+function showQr(){
+  const im=$("#qrPrev");
+  if(qrTmp){im.src=qrTmp;im.style.display="block"}else{im.removeAttribute("src");im.style.display="none"}
+}
+function fillSettings(){
+  $("#sName").value=S.SHOP_NAME;$("#sTag").value=S.SHOP_TAGLINE;$("#sWa").value=S.WHATSAPP_NUMBER;
+  $("#sDel").value=S.DELIVERY_CHARGE;$("#sFree").value=S.FREE_DELIVERY_ABOVE;$("#sMin").value=S.MIN_ORDER;
+  $("#sUpi").value=S.UPI_ID;$("#sPw").value="";$("#sQrFile").value="";
+  qrTmp=S.QR_IMAGE_URL||"";
+  $("#sQr").value=qrTmp.startsWith("data:")?"(uploaded image)":qrTmp;
+  showQr();
+  const pl=promoNorm(S.PROMO_IMAGES);
+  document.querySelectorAll(".pf").forEach((row,i)=>{
+    row.querySelector(".sPromo").value=pl[i]?pl[i].img:"";
+    row.querySelector(".sPromoLink").value=pl[i]?pl[i].link:"";
+    showPf(row);
+  });
+}
+$("#promoFields").innerHTML=[1,2,3,4,5].map(n=>`<div class="pf"><div class="pfi"><input type="text" class="sPromo" placeholder="Image ${n} link (https://...)"><input type="text" class="sPromoLink" placeholder="Click karne par kholne wala link (optional)"></div><img class="pfp" alt=""></div>`).join("");
+function showPf(row){
+  const u=row.querySelector(".sPromo").value.trim(),im=row.querySelector(".pfp");
+  if(u){im.src=u;im.style.display="block"}else{im.removeAttribute("src");im.style.display="none"}
+}
+document.querySelectorAll(".pf").forEach(row=>row.querySelector(".sPromo").addEventListener("input",()=>showPf(row)));
+$("#sPromoClear").addEventListener("click",()=>document.querySelectorAll(".pf").forEach(row=>{row.querySelector(".sPromo").value="";row.querySelector(".sPromoLink").value="";showPf(row)}));
+$("#sQr").addEventListener("input",e=>{qrTmp=e.target.value.trim();showQr()});
+$("#sQrFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>500*1024){e.target.value="";return toast("Photo 500 KB se badi hai, chhoti rakhein")}
+  const r=new FileReader();
+  r.onload=()=>{qrTmp=r.result;$("#sQr").value="(uploaded image)";showQr()};
+  r.readAsDataURL(f);
+});
+$("#sQrClear").addEventListener("click",()=>{qrTmp="";$("#sQr").value="";$("#sQrFile").value="";showQr()});
+$("#sSave").addEventListener("click",()=>{
+  const name=$("#sName").value.trim(),tag=$("#sTag").value.trim(),wa=$("#sWa").value.replace(/\D/g,""),
+        del=parseFloat($("#sDel").value),free=parseFloat($("#sFree").value),min=parseFloat($("#sMin").value),
+        upi=$("#sUpi").value.trim(),pw=$("#sPw").value;
+  if(!name)return toast("Dukan ka naam likhein");
+  if(wa.length<10||wa.length>15)return toast("WhatsApp number country code ke saath likhein");
+  if([del,free,min].some(v=>isNaN(v)||v<0))return toast("Delivery/Free/Min amount sahi bharein");
+  if(pw&&pw.length<6)return toast("Password kam se kam 6 akshar ka rakhein");
+  const rows=[...document.querySelectorAll(".pf")].map(r=>({img:r.querySelector(".sPromo").value.trim(),link:r.querySelector(".sPromoLink").value.trim()}));
+  if(rows.some(x=>!x.img&&x.link))return toast("Click link ke saath image ka link bhi bharein");
+  const promos=rows.filter(x=>x.img);
+  if(promos.some(x=>!isUrl(x.img)||(x.link&&!isUrl(x.link))))return toast("Image aur click link https:// se shuru hone chahiye");
+  S.SHOP_NAME=name;S.SHOP_TAGLINE=tag;S.WHATSAPP_NUMBER=wa;S.DELIVERY_CHARGE=del;S.FREE_DELIVERY_ABOVE=free;S.MIN_ORDER=min;S.UPI_ID=upi;
+  S.QR_IMAGE_URL=qrTmp;S.PROMO_IMAGES=promos;delete S.PROMO_IMAGE_URL;
+  if(pw)S.ADMIN_PASSWORD=pw;
+  save("kirana_settings",S);
+  applyHeader();renderBar();renderPayBox();$("#sPw").value="";
+  if($("#cartOv").classList.contains("open"))renderCart();
+  toast(pw?"✅ Settings + naya password save":"✅ Settings save ho gayi");
+});
+$("#sReset").addEventListener("click",()=>{
+  if(!confirm("Saari settings original par laayein? (Password bhi original ho jayega)"))return;
+  S=Object.assign({},DEF);localStorage.removeItem("kirana_settings");
+  applyHeader();renderBar();fillSettings();toast("Settings reset ho gayi");
+});
+
+/* --- export / reset all --- */
+$("#aExport").addEventListener("click",()=>{
+  const j=JSON.stringify,o=$("#aOut");o.style.display="block";
+  o.value=`const SHOP_NAME = ${j(S.SHOP_NAME)};
+const SHOP_TAGLINE = ${j(S.SHOP_TAGLINE)};
+const WHATSAPP_NUMBER = ${j(S.WHATSAPP_NUMBER)};
+const DELIVERY_CHARGE = ${S.DELIVERY_CHARGE};
+const FREE_DELIVERY_ABOVE = ${S.FREE_DELIVERY_ABOVE};
+const MIN_ORDER = ${S.MIN_ORDER};
+const UPI_ID = ${j(S.UPI_ID)};
+const QR_IMAGE_URL = ${j(S.QR_IMAGE_URL)};
+const PROMO_IMAGES = ${j(S.PROMO_IMAGES||[])};
+const ADMIN_PASSWORD = ${j(S.ADMIN_PASSWORD)};
+const CATEGORIES = ${j(cats)};
+const P = t => t;
+const PRODUCTS = ${j(products,null,1)};`;
+  o.select();try{document.execCommand("copy");toast("📋 Copy ho gaya - file ke CONFIG hisse me paste karein")}catch(e){toast("Text select hai, manually copy karein")}
+});
+$("#aReset").addEventListener("click",()=>{
+  if(!confirm("Products, categories aur settings SAB original par laayein?"))return;
+  ["kirana_products","kirana_cats","kirana_settings"].forEach(k=>localStorage.removeItem(k));
+  products=PRODUCTS.map(p=>({...p}));cats=[...CATEGORIES];S=Object.assign({},DEF);cat="All";
+  applyHeader();persist();saveCats();fillSettings();toast("Sab kuch reset ho gaya");
+});
+
+/* init */
+applyHeader();
+cleanCart();
+renderChips();renderGrid();renderBar();

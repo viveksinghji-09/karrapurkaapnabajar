@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c831f">
+<title>Kirana Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="logo"></h1>
+  <p id="tag"></p>
+  <div id="sw">
+    <input id="search" type="search" placeholder="🔍 Search / खोजें: aata, dal, maggi..." autocomplete="off">
+    <div id="sug"></div>
+  </div>
+</header>
+<div id="promo"><div id="ptrack"></div><div id="pdots"></div></div>
+<div id="chips"></div>
+<div id="grid"></div>
+<div id="empty">😕 Kuch nahi mila / कोई सामान नहीं मिला</div>
+
+<div id="bar"><span id="barL"></span><b>View Cart / कार्ट देखें ›</b></div>
+
+<!-- CART SHEET -->
+<div class="ov" id="cartOv"><div class="sheet" id="cartSheet">
+  <h2>🛒 Aapka Cart / आपका कार्ट <button class="x" data-close="cartOv">✕</button></h2>
+  <div id="cartList"></div>
+  <div class="bill" id="bill"></div>
+  <div class="warn" id="minWarn"></div>
+  <h2 style="font-size:16px;margin-top:6px">📋 Delivery Details / डिलीवरी जानकारी</h2>
+  <label>Naam / नाम *</label><input type="text" id="fName" autocomplete="name">
+  <label>Phone / फ़ोन *</label><input type="tel" id="fPhone" maxlength="10" inputmode="numeric" autocomplete="tel">
+  <label>Pura pata / पूरा पता (house, gali, landmark) *</label><textarea id="fAddr"></textarea>
+  <button class="btn alt" id="locBtn" type="button">📍 Meri location use karo / मेरी लोकेशन</button>
+  <div id="locMsg"></div>
+  <label>Payment / भुगतान</label>
+  <div class="pay">
+    <label><input type="radio" name="pay" value="Cash on Delivery" checked><span>💵 COD<br>कैश</span></label>
+    <label><input type="radio" name="pay" value="UPI"><span>📲 UPI</span></label>
+    <label><input type="radio" name="pay" value="QR Scanner"><span>🔳 QR Scan</span></label>
+  </div>
+  <div id="payBox"></div>
+  <label>Note (optional) / संदेश</label><textarea id="fNote" placeholder="जैसे: घंटी न बजाएँ, 6 बजे के बाद दें"></textarea>
+  <button class="btn wa" id="waBtn">WhatsApp par order bhejo / ऑर्डर भेजें</button>
+</div></div>
+
+<!-- ADMIN SHEET -->
+<div class="ov" id="admOv"><div class="sheet">
+  <h2>🔐 Admin Panel <button class="x" data-close="admOv">✕</button></h2>
+  <div class="tabs">
+    <button class="tab on" data-tab="pProd">📦 Products</button>
+    <button class="tab" data-tab="pCat">🗂️ Categories</button>
+    <button class="tab" data-tab="pSet">⚙️ Settings</button>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="pane on" id="pProd">
+    <div class="box" id="admForm">
+      <b id="admTitle">Naya Product Jodo</b>
+      <input type="hidden" id="aId">
+      <label>Naam</label><input type="text" id="aName">
+      <label>Category</label><select id="aCat"></select>
+      <label>Price ₹</label><input type="number" id="aPrice" min="0" inputmode="decimal">
+      <label>Unit (1 kg, 500 ml)</label><input type="text" id="aUnit">
+      <label>Image URL (https)</label><input type="url" id="aImg">
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aStock" checked style="width:22px;height:22px"> Stock me hai</label>
+      <button class="btn" id="aSave">💾 Save Product</button>
+      <button class="btn alt" id="aClear">Naya form</button>
+    </div>
+    <h2 style="font-size:16px;margin-top:16px">Products (<span id="pCount"></span>)</h2>
+    <input type="text" id="aFind" placeholder="🔍 Product dhoondho" style="margin-bottom:6px">
+    <div id="admList"></div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="pane" id="pCat">
+    <div class="box">
+      <b>Nayi Category Jodo</b>
+      <div class="inl" style="margin-top:8px"><input type="text" id="cNew" placeholder="जैसे: Bakery"><button class="btn" id="cAdd">➕ Add</button></div>
+    </div>
+    <h2 style="font-size:16px;margin-top:16px">Categories</h2>
+    <div id="catList"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="pane" id="pSet">
+    <div class="box">
+      <label style="margin-top:0">Dukan ka naam / SHOP_NAME</label><input type="text" id="sName">
+      <label>Tagline</label><input type="text" id="sTag">
+      <label>WhatsApp number (country code ke saath, jaise 919876543210)</label><input type="tel" id="sWa" inputmode="numeric">
+      <label>Delivery charge ₹</label><input type="number" id="sDel" min="0" inputmode="decimal">
+      <label>Free delivery is amount ke upar ₹</label><input type="number" id="sFree" min="0" inputmode="decimal">
+      <label>Minimum order ₹</label><input type="number" id="sMin" min="0" inputmode="decimal">
+      <label>UPI ID</label><input type="text" id="sUpi" placeholder="name@bank">
+      <label>QR Scanner image (https link)</label><input type="text" id="sQr" placeholder="https://...">
+      <label>ya QR photo upload karo</label><input type="file" id="sQrFile" accept="image/*">
+      <div class="hint">Chhoti photo (500 KB se kam) rakhein.</div>
+      <img id="qrPrev" alt="QR">
+      <button class="btn alt" id="sQrClear" type="button">QR hatao</button>
+      <label>Promotion slider images (16:9, max 5, https links)</label>
+      <div id="promoFields"></div>
+      <div class="hint">Har image ke neeche wale box me "click link" daalenge to customer image par tap karte hi us link par chala jayega (khali = sirf image). 16:9 size rakhein, jaise 1280x720. Sab khali = banner nahi dikhega.</div>
+      <button class="btn alt" id="sPromoClear" type="button">Saari promotion hatao</button>
+      <label>Naya Admin password (khali = purana hi rahega)</label><input type="password" id="sPw" autocomplete="new-password">
+      <button class="btn" id="sSave">💾 Settings Save karo</button>
+      <button class="btn red" id="sReset">↩️ Settings original par wapas</button>
+    </div>
+    <h2 style="font-size:16px;margin-top:16px">Backup / Export</h2>
+    <button class="btn alt" id="aExport">📤 Export (poora CONFIG + PRODUCTS code)</button>
+    <button class="btn red" id="aReset">↩️ Sab kuch original par wapas (products, categories, settings)</button>
+    <textarea id="aOut" style="display:none;margin-top:10px;min-height:160px;font-size:12px" readonly></textarea>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
