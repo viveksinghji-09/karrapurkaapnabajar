@@ -1,7 +1,3 @@
-/* =====================================================================
-   ⚙️ CONFIG — ये डिफ़ॉल्ट (शुरुआती) वैल्यू हैं
-   अब सारी सेटिंग्स Admin Panel से भी बदली जा सकती हैं (Admin → ⚙️ Settings)।
-   ===================================================================== */
 const SHOP_NAME = "Karrapur ka Apna Bajar 🛍️";
 const SHOP_TAGLINE = "🧠 बनो स्मार्ट करो स्मार्ट 🏡 घर तक डिलीवरी, 12 घंटे के भीतर";
 const WHATSAPP_NUMBER = "918989846150";
@@ -12,7 +8,7 @@ const UPI_ID = "8770160247@ybl";
 const QR_IMAGE_URL = "https://i.ibb.co/QjQkbsvG/Account-QRCode-Union-Bank-Of-India-3042-LIGHT-THEME-2.jpg";
 const PROMO_IMAGES = [{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png\"","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"}];
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना"];
+const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना","Stationery/स्टेशनरी"];
 const P = t => t;
 const PRODUCTS = [
  {
@@ -52,4 +48,3 @@ const PRODUCTS = [
   "inStock": true
  }
 ];
-/* ===================== CONFIG खत्म ===================== */
