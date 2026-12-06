@@ -5,7 +5,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast(
 const inr=n=>"₹"+Math.round(n*100)/100;
 
 /* defaults + saved overrides */
-const DEF={SHOP_NAME,SHOP_TAGLINE,WHATSAPP_NUMBER,DELIVERY_CHARGE,FREE_DELIVERY_ABOVE,MIN_ORDER,UPI_ID,QR_IMAGE_URL,ADMIN_PASSWORD,PROMO_IMAGES:(typeof PROMO_IMAGES!=="undefined"&&Array.isArray(PROMO_IMAGES)?PROMO_IMAGES:(typeof PROMO_IMAGE_URL!=="undefined"&&PROMO_IMAGE_URL?[PROMO_IMAGE_URL]:[]))};
+const DEF={SHOP_NAME,SHOP_TAGLINE,WHATSAPP_NUMBER,DELIVERY_CHARGE,FREE_DELIVERY_ABOVE,MIN_ORDER,UPI_ID,QR_IMAGE_URL,ADMIN_PASSWORD,RESELL_ON:(typeof RESELL_ON!=="undefined"?!!RESELL_ON:true),RESELL_MAX:(typeof RESELL_MAX!=="undefined"?RESELL_MAX:20),PROMO_IMAGES:(typeof PROMO_IMAGES!=="undefined"&&Array.isArray(PROMO_IMAGES)?PROMO_IMAGES:(typeof PROMO_IMAGE_URL!=="undefined"&&PROMO_IMAGE_URL?[PROMO_IMAGE_URL]:[]))};
 const _sv=load("kirana_settings",{});
 let S=Object.assign({},DEF,_sv);
 if(!Array.isArray(_sv.PROMO_IMAGES)&&_sv.PROMO_IMAGE_URL)S.PROMO_IMAGES=[_sv.PROMO_IMAGE_URL]; /* purane single-banner se migrate */
@@ -13,8 +13,14 @@ let cats=load("kirana_cats",null)||[...CATEGORIES];
 let products=load("kirana_products",null)||PRODUCTS.map(p=>({...p}));
 let cart=load("kirana_cart",{});
 let cat="All",q="";
+let ordered=load("kirana_ordered",[]),margins=load("kirana_margins",{}),ref=load("kirana_ref",null),me=load("kirana_reseller",{}),focusId=null;
 
 const byId=id=>products.find(p=>p.id==id);
+/* resell helpers */
+const maxMargin=p=>Math.floor(p.price*Math.max(0,Math.min(100,+S.RESELL_MAX||0))/100);
+const pr=p=>p.price+(S.RESELL_ON?(margins[p.id]||0):0);
+const ticked=new Set();
+const upiOk=u=>/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(u);
 function cleanCart(){for(const id in cart){const p=byId(id);if(!p||!p.inStock||cart[id]<1)delete cart[id]}}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2500)}
 const imgHTML=p=>p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🛍️'}))">`:`<div class="ph">🛍️</div>`;
@@ -69,7 +75,7 @@ function renderChips(){
 }
 function renderGrid(){
   const s=q.trim().toLowerCase();
-  const list=products.filter(p=>(cat==="All"||p.category===cat)&&(!s||p.name.toLowerCase().includes(s)||p.category.toLowerCase().includes(s)));
+  const list=products.filter(p=>focusId!=null?p.id==focusId:((cat==="All"||p.category===cat)&&(!s||p.name.toLowerCase().includes(s)||p.category.toLowerCase().includes(s))));
   $("#empty").style.display=list.length?"none":"block";
   $("#grid").innerHTML=list.map(p=>{
     const n=cart[p.id]||0;
@@ -77,12 +83,12 @@ function renderGrid(){
     if(!p.inStock)act=`<span class="khatam">Khatam / खत्म</span>`;
     else if(n)act=`<div class="step"><button data-dec="${p.id}">−</button><span>${n}</span><button data-inc="${p.id}">+</button></div>`;
     else act=`<button class="add" data-add="${p.id}">ADD</button>`;
-    return `<div class="card ${p.inStock?"":"out"}">${imgHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div><div class="row"><span class="price">${inr(p.price)}</span>${act}</div></div>`;
+    return `<div class="card ${p.inStock?"":"out"}">${imgHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div><div class="row"><span class="price">${inr(pr(p))}</span>${act}</div></div>`;
   }).join("");
 }
 function totals(){
   let sub=0,cnt=0;
-  for(const id in cart){const p=byId(id);if(p){sub+=p.price*cart[id];cnt+=cart[id]}}
+  for(const id in cart){const p=byId(id);if(p){sub+=pr(p)*cart[id];cnt+=cart[id]}}
   const del=cnt===0?0:(sub>=S.FREE_DELIVERY_ABOVE?0:S.DELIVERY_CHARGE);
   return {sub,cnt,del,total:sub+del};
 }
@@ -97,9 +103,9 @@ function renderCart(){
   const ids=Object.keys(cart);
   $("#cartList").innerHTML=ids.length?ids.map(id=>{
     const p=byId(id),n=cart[id];
-    return `<div class="ci">${imgHTML(p)}<div class="nm">${esc(p.name)}<small>${esc(p.unit)} • ${inr(p.price)}</small></div>
+    return `<div class="ci">${imgHTML(p)}<div class="nm">${esc(p.name)}<small>${esc(p.unit)} • ${inr(pr(p))}</small>${S.RESELL_ON?`<label class="rck"><input type="checkbox" data-rck="${id}" ${ticked.has(+id)?"checked":""}> 💰 Resell karo</label>`:""}</div>
     <div class="step"><button data-dec="${id}">−</button><span>${n}</span><button data-inc="${id}">+</button></div>
-    <b style="min-width:54px;text-align:right">${inr(p.price*n)}</b></div>`}).join(""):`<p style="text-align:center;color:var(--mu);padding:24px">Cart khali hai / कार्ट खाली है</p>`;
+    <b style="min-width:54px;text-align:right">${inr(pr(p)*n)}</b></div>`}).join(""):`<p style="text-align:center;color:var(--mu);padding:24px">Cart khali hai / कार्ट खाली है</p>`;
   $("#bill").innerHTML=`<div><span>Items total / सामान</span><span>${inr(t.sub)}</span></div>
   <div><span>Delivery / डिलीवरी</span><span>${t.del?inr(t.del):"FREE"}</span></div>
   ${t.cnt&&t.del?`<div style="font-size:12px;color:var(--mu)"><span>${inr(S.FREE_DELIVERY_ABOVE-t.sub)} aur lo, delivery free!</span></div>`:""}
@@ -118,7 +124,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.add)change(b.dataset.add,1);
   else if(b.dataset.inc)change(b.dataset.inc,1);
   else if(b.dataset.dec)change(b.dataset.dec,-1);
-  else if(b.dataset.cat){cat=b.dataset.cat;renderChips();renderGrid()}
+  else if(b.dataset.cat){clearFocus();cat=b.dataset.cat;renderChips();renderGrid()}
   else if(b.dataset.close)$("#"+b.dataset.close).classList.remove("open");
   else if(b.dataset.tab)showTab(b.dataset.tab);
   else if(b.id==="bar"){renderCart();$("#cartOv").classList.add("open")}
@@ -137,15 +143,15 @@ function showSug(){
   if(!cs.length&&!ps.length){hideSug();return}
   let h="";
   if(cs.length)h+=`<div class="sgh">Categories</div>`+cs.map(c=>`<div class="sg" data-sc="${esc(c)}"><span class="sgi">🗂️</span><div class="sgn">${esc(c)}<small>Poori category dekhein</small></div></div>`).join("");
-  if(ps.length)h+=`<div class="sgh">Products</div>`+ps.map(p=>`<div class="sg ${p.inStock?"":"off"}" data-sp="${p.id}">${imgHTML(p)}<div class="sgn">${esc(p.name)}<small>${esc(p.category)} • ${esc(p.unit)}${p.inStock?"":" • Khatam"}</small></div><b>${inr(p.price)}</b></div>`).join("");
+  if(ps.length)h+=`<div class="sgh">Products</div>`+ps.map(p=>`<div class="sg ${p.inStock?"":"off"}" data-sp="${p.id}">${imgHTML(p)}<div class="sgn">${esc(p.name)}<small>${esc(p.category)} • ${esc(p.unit)}${p.inStock?"":" • Khatam"}</small></div><b>${inr(pr(p))}</b></div>`).join("");
   sug.innerHTML=h;sug.style.display="block";
 }
-$("#search").addEventListener("input",e=>{q=e.target.value;renderGrid();showSug()});
+$("#search").addEventListener("input",e=>{clearFocus();q=e.target.value;renderGrid();showSug()});
 $("#search").addEventListener("focus",showSug);
 $("#search").addEventListener("keydown",e=>{if(e.key==="Enter"){hideSug();e.target.blur()}else if(e.key==="Escape")hideSug()});
 sug.addEventListener("mousedown",e=>e.preventDefault());
 sug.addEventListener("click",e=>{
-  const it=e.target.closest(".sg");if(!it)return;
+  const it=e.target.closest(".sg");if(!it)return;clearFocus();
   if(it.dataset.sc){cat=it.dataset.sc;q="";$("#search").value=""}
   else if(it.dataset.sp){const p=byId(it.dataset.sp);if(!p)return;cat="All";q=p.name;$("#search").value=p.name}
   renderChips();renderGrid();hideSug();$("#search").blur();
@@ -189,15 +195,18 @@ $("#waBtn").addEventListener("click",()=>{
   if(name.length<2)return toast("Naam likhein / नाम लिखें");
   if(!/^[6-9]\d{9}$/.test(phone))return toast("Sahi 10 digit phone number likhein");
   if(addr.length<8)return toast("Pura pata likhein / पूरा पता लिखें");
-  const lines=Object.keys(cart).map((id,i)=>{const p=byId(id),n=cart[id];return `${i+1}. ${p.name} (${p.unit}) x ${n} = ${inr(p.price*n)}`});
+  const lines=Object.keys(cart).map((id,i)=>{const p=byId(id),n=cart[id];return `${i+1}. ${p.name} (${p.unit}) x ${n} = ${inr(pr(p)*n)}`});
+  const rl=resLines();
   const msg=[`🛒 *Naya Order - ${S.SHOP_NAME}*`,"",
    `👤 Naam: ${name}`,`📞 Phone: ${phone}`,`🏠 Pata: ${addr}`,`📍 Location: ${locLink||"Nahi di"}`,"",
-   "*Items:*",...lines,"",
+   "*Items:*",...lines,"",...rl,
    `Subtotal: ${inr(t.sub)}`,`Delivery: ${t.del?inr(t.del):"FREE"}`,`*Total: ${inr(t.total)}*`,
    `💳 Payment: ${payMode()}`,`📝 Note: ${note||"-"}`].join("\n");
   window.open(`https://wa.me/${S.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank");
   /* order bhejne ke baad cart khali */
-  cart={};$("#fNote").value="";
+  Object.keys(cart).forEach(id=>{if(!ordered.includes(+id))ordered.push(+id);delete margins[id]});
+  save("kirana_ordered",ordered);if(!Object.keys(margins).length)ref=null;saveRef();
+  ticked.clear();cart={};$("#fNote").value="";
   refresh();
   toast("✅ Order WhatsApp par bhej diya gaya");
 });
@@ -303,7 +312,7 @@ function showQr(){
 function fillSettings(){
   $("#sName").value=S.SHOP_NAME;$("#sTag").value=S.SHOP_TAGLINE;$("#sWa").value=S.WHATSAPP_NUMBER;
   $("#sDel").value=S.DELIVERY_CHARGE;$("#sFree").value=S.FREE_DELIVERY_ABOVE;$("#sMin").value=S.MIN_ORDER;
-  $("#sUpi").value=S.UPI_ID;$("#sPw").value="";$("#sQrFile").value="";
+  $("#sUpi").value=S.UPI_ID;$("#sResOn").checked=!!S.RESELL_ON;$("#sResMax").value=S.RESELL_MAX;$("#sPw").value="";$("#sQrFile").value="";
   qrTmp=S.QR_IMAGE_URL||"";
   $("#sQr").value=qrTmp.startsWith("data:")?"(uploaded image)":qrTmp;
   showQr();
@@ -338,22 +347,24 @@ $("#sSave").addEventListener("click",()=>{
   if(wa.length<10||wa.length>15)return toast("WhatsApp number country code ke saath likhein");
   if([del,free,min].some(v=>isNaN(v)||v<0))return toast("Delivery/Free/Min amount sahi bharein");
   if(pw&&pw.length<6)return toast("Password kam se kam 6 akshar ka rakhein");
+  const resOn=$("#sResOn").checked,resMax=parseFloat($("#sResMax").value);
+  if(isNaN(resMax)||resMax<0||resMax>100)return toast("Reseller margin % 0 se 100 ke beech rakhein");
   const rows=[...document.querySelectorAll(".pf")].map(r=>({img:r.querySelector(".sPromo").value.trim(),link:r.querySelector(".sPromoLink").value.trim()}));
   if(rows.some(x=>!x.img&&x.link))return toast("Click link ke saath image ka link bhi bharein");
   const promos=rows.filter(x=>x.img);
   if(promos.some(x=>!isUrl(x.img)||(x.link&&!isUrl(x.link))))return toast("Image aur click link https:// se shuru hone chahiye");
   S.SHOP_NAME=name;S.SHOP_TAGLINE=tag;S.WHATSAPP_NUMBER=wa;S.DELIVERY_CHARGE=del;S.FREE_DELIVERY_ABOVE=free;S.MIN_ORDER=min;S.UPI_ID=upi;
-  S.QR_IMAGE_URL=qrTmp;S.PROMO_IMAGES=promos;delete S.PROMO_IMAGE_URL;
+  S.RESELL_ON=resOn;S.RESELL_MAX=resMax;S.QR_IMAGE_URL=qrTmp;S.PROMO_IMAGES=promos;delete S.PROMO_IMAGE_URL;
   if(pw)S.ADMIN_PASSWORD=pw;
   save("kirana_settings",S);
-  applyHeader();renderBar();renderPayBox();$("#sPw").value="";
+  applyHeader();renderBar();renderPayBox();renderGrid();$("#sPw").value="";
   if($("#cartOv").classList.contains("open"))renderCart();
   toast(pw?"✅ Settings + naya password save":"✅ Settings save ho gayi");
 });
 $("#sReset").addEventListener("click",()=>{
   if(!confirm("Saari settings original par laayein? (Password bhi original ho jayega)"))return;
   S=Object.assign({},DEF);localStorage.removeItem("kirana_settings");
-  applyHeader();renderBar();fillSettings();toast("Settings reset ho gayi");
+  applyHeader();renderBar();renderGrid();fillSettings();toast("Settings reset ho gayi");
 });
 
 /* --- export / reset all --- */
@@ -368,6 +379,8 @@ const MIN_ORDER = ${S.MIN_ORDER};
 const UPI_ID = ${j(S.UPI_ID)};
 const QR_IMAGE_URL = ${j(S.QR_IMAGE_URL)};
 const PROMO_IMAGES = ${j(S.PROMO_IMAGES||[])};
+const RESELL_ON = ${!!S.RESELL_ON};
+const RESELL_MAX = ${+S.RESELL_MAX||0};
 const ADMIN_PASSWORD = ${j(S.ADMIN_PASSWORD)};
 const CATEGORIES = ${j(cats)};
 const P = t => t;
@@ -380,6 +393,102 @@ $("#aReset").addEventListener("click",()=>{
   products=PRODUCTS.map(p=>({...p}));cats=[...CATEGORIES];S=Object.assign({},DEF);cat="All";
   applyHeader();persist();saveCats();fillSettings();toast("Sab kuch reset ho gaya");
 });
+
+/* ================= RESELL ================= */
+let resId=null;
+function saveRef(){save("kirana_margins",margins);save("kirana_ref",ref)}
+function renderRef(){
+  const b=$("#refBar");
+  if(focusId==null){b.style.display="none";return}
+  $("#refTxt").textContent=(ref&&ref.link&&ref.name)?`🤝 ${ref.name} ne aapke liye ye product bheja hai`:"🔗 Shared product";
+  b.style.display="flex";
+}
+function clearFocus(){if(focusId==null)return;focusId=null;renderRef()}
+$("#cartList").addEventListener("change",e=>{
+  const c=e.target.closest("[data-rck]");if(!c)return;
+  const id=+c.dataset.rck;
+  if(c.checked){ticked.add(id);openResell(id)}
+  else{
+    ticked.delete(id);
+    if(ref&&ref.link===false&&margins[id]!==undefined){delete margins[id];saveRef()}
+    refresh();
+  }
+});
+function syncTick(){
+  if(resId!=null&&!(margins[resId]!==undefined&&ref&&ref.link===false))ticked.delete(+resId);
+  if($("#cartOv").classList.contains("open"))renderCart();
+}
+document.querySelector('[data-close="resOv"]').addEventListener("click",syncTick);
+$("#resOv").addEventListener("click",e=>{if(e.target===$("#resOv"))syncTick()});
+$("#refAll").addEventListener("click",()=>{clearFocus();renderGrid()});
+function resLines(){
+  if(!S.RESELL_ON||!ref||!Object.keys(cart).some(id=>margins[id]!==undefined))return[];
+  let m=0;for(const id in cart)m+=(margins[id]||0)*cart[id];
+  const t=totals();
+  return["🤝 *RESELL ORDER*",`Reseller: ${ref.name} (${ref.phone})`,`Reseller UPI: ${ref.upi||"-"}`,`Dukan ka maal: ${inr(t.sub-m)}`,`Reseller margin: ${inr(m)}`,""];
+}
+function openResell(id){
+  const p=byId(id);if(!p||!S.RESELL_ON)return;
+  resId=p.id;
+  $("#rMini").innerHTML=`${imgHTML(p)}<div><b>${esc(p.name)}</b><br><small>${esc(p.unit)} • Dukan ka rate ${inr(p.price)}</small></div>`;
+  $("#rName").value=me.name||"";$("#rPhone").value=me.phone||"";$("#rUpi").value=me.upi||"";
+  $("#rMax").textContent=maxMargin(p);$("#rMargin").value="";
+  calcRes();$("#resOv").classList.add("open");
+}
+function calcRes(){
+  const p=byId(resId);if(!p)return null;
+  const m=Math.round(parseFloat($("#rMargin").value)||0),max=maxMargin(p),ok=m>=0&&m<=max;
+  $("#rCalc").innerHTML=ok?`Customer ko price: <b>${inr(p.price+m)}</b><br>Aapki kamai: <b>${inr(m)}</b> per piece`:`⚠️ Margin 0 se ${inr(max)} ke beech rakhein`;
+  return ok?{p,m}:null;
+}
+function resInput(){
+  const c=calcRes();if(!c){toast("Margin sahi rakhein");return null}
+  const name=$("#rName").value.trim(),phone=$("#rPhone").value.trim();
+  if(name.length<2){toast("Apna naam likhein");return null}
+  if(!/^[6-9]\d{9}$/.test(phone)){toast("Sahi 10 digit phone likhein");return null}
+  const upi=$("#rUpi").value.trim();
+  if(!upiOk(upi)){toast("Sahi UPI ID likhein (jaise name@bank)");return null}
+  me={name,phone,upi};save("kirana_reseller",me);
+  return {...c,name,phone,upi};
+}
+function resLink(r){
+  const base=location.href.split("#")[0].split("?")[0];
+  return `${base}?p=${r.p.id}&rn=${encodeURIComponent(r.name)}&rp=${r.phone}&rm=${r.m}&ru=${encodeURIComponent(r.upi)}`;
+}
+$("#rMargin").addEventListener("input",calcRes);
+$("#rShare").addEventListener("click",()=>{
+  const r=resInput();if(!r)return;
+  const msg=`🛍️ *${r.p.name}* (${r.p.unit})\n💰 Sirf ${inr(r.p.price+r.m)}\n🏠 Ghar tak delivery - ${S.SHOP_NAME}\n\n👉 Order karein: ${resLink(r)}`;
+  window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+});
+$("#rCopy").addEventListener("click",()=>{
+  const r=resInput();if(!r)return;
+  const link=resLink(r);
+  const fb=()=>{const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("🔗 Link copy ho gaya")}catch(e){toast("Copy nahi hua")}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(()=>toast("🔗 Link copy ho gaya"),fb);else fb();
+});
+$("#rSelf").addEventListener("click",()=>{
+  const r=resInput();if(!r)return;
+  margins[r.p.id]=r.m;ref={name:r.name,phone:r.phone,upi:r.upi,link:false};saveRef();
+  if(!cart[r.p.id])cart[r.p.id]=1;ticked.add(+r.p.id);
+  refresh();$("#resOv").classList.remove("open");renderCart();$("#cartOv").classList.add("open");
+  toast("✅ Cart me jud gaya - apne customer ka pata bharein");
+});
+/* resell link se aaya customer */
+(function(){
+  if(!S.RESELL_ON)return;
+  const u=new URLSearchParams(location.search),id=u.get("p");
+  if(!id)return;
+  const p=byId(id);if(!p)return;
+  focusId=p.id;
+  const name=(u.get("rn")||"").trim().slice(0,40),phone=(u.get("rp")||"").replace(/\D/g,"").slice(0,10);
+  const upi=(u.get("ru")||"").trim().slice(0,60);
+  if(name.length>=2&&/^[6-9]\d{9}$/.test(phone)&&upiOk(upi)){
+    let m=Math.round(parseFloat(u.get("rm")));if(!(m>=0))m=0;
+    margins[p.id]=Math.min(m,maxMargin(p));ref={name,phone,upi,link:true};saveRef();
+  }
+  renderRef();
+})();
 
 /* init */
 applyHeader();
