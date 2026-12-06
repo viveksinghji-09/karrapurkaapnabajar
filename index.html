@@ -16,6 +16,7 @@
     <div id="sug"></div>
   </div>
 </header>
+<div id="refBar"><span id="refTxt"></span><button id="refAll" type="button">Poori dukan dekho ›</button></div>
 <div id="promo"><div id="ptrack"></div><div id="pdots"></div></div>
 <div id="chips"></div>
 <div id="grid"></div>
@@ -123,10 +124,12 @@
   <div class="hint">Apna margin jodein aur sirf ye product apne customer ko WhatsApp par bhejein. Customer aapke link se order karega to dukan ko order aapke naam aur margin ke saath milega.</div>
   <label>Aapka naam *</label><input type="text" id="rName" maxlength="40" autocomplete="name">
   <label>Aapka phone (10 digit) *</label><input type="tel" id="rPhone" maxlength="10" inputmode="numeric" autocomplete="tel">
+  <label>Aapki UPI ID * (margin yahi par milega)</label><input type="text" id="rUpi" placeholder="name@bank" autocomplete="off" autocapitalize="none">
   <label>Aapka margin ₹ (max ₹<span id="rMax"></span>)</label><input type="number" id="rMargin" min="0" inputmode="numeric">
   <div class="rcalc" id="rCalc"></div>
   <button class="btn" id="rShare" type="button">📲 WhatsApp par share karo</button>
   <button class="btn alt" id="rCopy" type="button">🔗 Link copy karo</button>
+  <button class="btn alt" id="rSelf" type="button">🛒 Khud apne customer ke liye order karo</button>
 </div></div>
 
 <div id="toast"></div>
