@@ -8,8 +8,6 @@ const UPI_ID = "8770160247@ybl";
 const QR_IMAGE_URL = "https://i.ibb.co/QjQkbsvG/Account-QRCode-Union-Bank-Of-India-3042-LIGHT-THEME-2.jpg";
 const PROMO_IMAGES = [{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png\"","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"}];
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const RESELL_ON = true;   // resell option chalu (true) / band (false)
-const RESELL_MAX = 20;    // reseller ka max margin % (product ke dukan-rate par)
 const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना","Stationery/स्टेशनरी"];
 const P = t => t;
 const PRODUCTS = [
