@@ -7,6 +7,8 @@ const MIN_ORDER = 99;
 const UPI_ID = "8770160247@ybl";
 const QR_IMAGE_URL = "https://i.ibb.co/QjQkbsvG/Account-QRCode-Union-Bank-Of-India-3042-LIGHT-THEME-2.jpg";
 const PROMO_IMAGES = [{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png\"","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"}];
+const RESELL_ON = true;
+const RESELL_MAX = 15;
 const ADMIN_PASSWORD = "Vivek@2580369147";
 const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना","Stationery/स्टेशनरी"];
 const P = t => t;
@@ -45,6 +47,15 @@ const PRODUCTS = [
   "price": 2800,
   "unit": "1",
   "image": "https://5.imimg.com/data5/SELLER/Default/2025/1/480777259/KM/BC/WV/43166315/24inch-crown-smart-led-tv.jpeg",
+  "inStock": true
+ },
+ {
+  "id": 32,
+  "name": "Nihar Shanti Amla",
+  "category": "Kirana/किराना",
+  "price": 20,
+  "unit": "1 pc",
+  "image": "https://myawse-commerceapp.s3.ap-south-1.amazonaws.com/DEVFOLDER/1795099681082-412c0b70-8d60-48ab-a294-95f374.jpg",
   "inStock": true
  }
 ];
