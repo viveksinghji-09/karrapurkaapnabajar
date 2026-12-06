@@ -11,11 +11,13 @@
 <header>
   <h1 id="logo"></h1>
   <p id="tag"></p>
+  <button id="resBtn" type="button">💰 Resell karo</button>
   <div id="sw">
     <input id="search" type="search" placeholder="🔍 Search / खोजें: aata, dal, maggi..." autocomplete="off">
     <div id="sug"></div>
   </div>
 </header>
+<div id="resBar"><span id="resBarT"></span><button id="resBarOff" type="button">Band karo</button></div>
 <div id="promo"><div id="ptrack"></div><div id="pdots"></div></div>
 <div id="chips"></div>
 <div id="grid"></div>
@@ -99,6 +101,8 @@
       <div class="hint">Chhoti photo (500 KB se kam) rakhein.</div>
       <img id="qrPrev" alt="QR">
       <button class="btn alt" id="sQrClear" type="button">QR hatao</button>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sResOn" style="width:auto"> Reselling chalu rakhein (customer resell kar sakein)</label>
+      <label>Reseller ka max margin % (isse zyada nahi laga payenge)</label><input type="number" id="sResMax" min="0" max="100" inputmode="decimal">
       <label>Promotion slider images (16:9, max 5, https links)</label>
       <div id="promoFields"></div>
       <div class="hint">Har image ke neeche wale box me "click link" daalenge to customer image par tap karte hi us link par chala jayega (khali = sirf image). 16:9 size rakhein, jaise 1280x720. Sab khali = banner nahi dikhega.</div>
@@ -112,6 +116,18 @@
     <button class="btn red" id="aReset">↩️ Sab kuch original par wapas (products, categories, settings)</button>
     <textarea id="aOut" style="display:none;margin-top:10px;min-height:160px;font-size:12px" readonly></textarea>
   </div>
+</div></div>
+
+<!-- RESELL SHEET -->
+<div class="ov" id="resOv"><div class="sheet">
+  <h2>💰 Resell karo / बेचो और कमाओ <button class="x" data-close="resOv">✕</button></h2>
+  <div class="hint">Dukan ki price par apna margin jodein aur product ya poora store apne customers ko WhatsApp par bhejein. Customer aapke link se order karega to order dukan ko aapke naam aur margin ke saath jayega, aur aapka margin aapko milega.</div>
+  <label>Aapka naam *</label><input type="text" id="rName" maxlength="40" autocomplete="name">
+  <label>Aapka phone (10 digit) *</label><input type="tel" id="rPhone" maxlength="10" inputmode="numeric" autocomplete="tel">
+  <label>Aapka margin % (max <span id="rMax"></span>%)</label><input type="number" id="rMargin" min="0" inputmode="decimal">
+  <button class="btn" id="rSave" type="button">💾 Save karo / Reseller mode chalu</button>
+  <button class="btn alt" id="rShare" type="button">📲 Apna store link WhatsApp par bhejo</button>
+  <button class="btn red" id="rOff" type="button">Reseller mode band karo</button>
 </div></div>
 
 <div id="toast"></div>
