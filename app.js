@@ -21,6 +21,13 @@ const maxMargin=p=>Math.floor(p.price*Math.max(0,Math.min(100,+S.RESELL_MAX||0))
 const pr=p=>p.price+(S.RESELL_ON?(margins[p.id]||0):0);
 const ticked=new Set();
 let custKm=null;
+/* margin sirf cart ke items (ya link se khule product) par lagta hai - baaki jagah normal price */
+function pruneMargins(){
+  let c=false;
+  for(const id in margins){if(!cart[id]&&id!=focusId){delete margins[id];c=true}}
+  if(ref&&!Object.keys(margins).length){ref=null;c=true}
+  if(c)saveRef();
+}
 const hasShopLoc=()=>[S.SHOP_LAT,S.SHOP_LNG].every(v=>v!==null&&v!==undefined&&v!==""&&isFinite(+v));
 const distActive=()=>!!S.DISTANCE_ON&&hasShopLoc();
 function kmBetween(a,b,c,d){
@@ -130,7 +137,7 @@ function renderCart(){
   else w.style.display="none";
   renderPayBox();
 }
-function refresh(){cleanCart();save("kirana_cart",cart);renderGrid();renderBar();if($("#cartOv").classList.contains("open")){renderCart();if(!Object.keys(cart).length)setTimeout(()=>$("#cartOv").classList.remove("open"),400)}}
+function refresh(){cleanCart();pruneMargins();save("kirana_cart",cart);renderGrid();renderBar();if($("#cartOv").classList.contains("open")){renderCart();if(!Object.keys(cart).length)setTimeout(()=>$("#cartOv").classList.remove("open"),400)}}
 function change(id,d){const p=byId(id);if(!p||!p.inStock)return;cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];refresh()}
 
 /* events */
@@ -231,8 +238,8 @@ $("#waBtn").addEventListener("click",()=>{
 /* ================= ADMIN ================= */
 let taps=0,tapT;
 $("#logo").addEventListener("click",()=>{
-  taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);
-  if(taps>=5){taps=0;const pw=prompt("Admin password:");if(pw===null)return;
+  taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1200);
+  if(taps>=15){taps=0;const pw=prompt("Admin password:");if(pw===null)return;
     if(pw===S.ADMIN_PASSWORD){openAdmin()}else toast("❌ Galat password")}
 });
 function showTab(id){
@@ -483,7 +490,7 @@ function renderRef(){
   $("#refTxt").textContent=(ref&&ref.link&&ref.name)?`🤝 ${ref.name} ne aapke liye ye product bheja hai`:"🔗 Shared product";
   b.style.display="flex";
 }
-function clearFocus(){if(focusId==null)return;focusId=null;renderRef()}
+function clearFocus(){if(focusId==null)return;focusId=null;pruneMargins();renderRef()}
 $("#cartList").addEventListener("change",e=>{
   const c=e.target.closest("[data-rck]");if(!c)return;
   const id=+c.dataset.rck;
@@ -569,8 +576,10 @@ $("#rSelf").addEventListener("click",()=>{
   }
   renderRef();
 })();
+pruneMargins();
 
 /* init */
 applyHeader();
 cleanCart();
 renderChips();renderGrid();renderBar();
+                        
