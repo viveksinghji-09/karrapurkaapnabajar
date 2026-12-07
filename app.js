@@ -5,7 +5,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast(
 const inr=n=>"₹"+Math.round(n*100)/100;
 
 /* defaults + saved overrides */
-const DEF={SHOP_NAME,SHOP_TAGLINE,WHATSAPP_NUMBER,DELIVERY_CHARGE,FREE_DELIVERY_ABOVE,MIN_ORDER,UPI_ID,QR_IMAGE_URL,ADMIN_PASSWORD,RESELL_ON:(typeof RESELL_ON!=="undefined"?!!RESELL_ON:true),RESELL_MAX:(typeof RESELL_MAX!=="undefined"?RESELL_MAX:20),PROMO_IMAGES:(typeof PROMO_IMAGES!=="undefined"&&Array.isArray(PROMO_IMAGES)?PROMO_IMAGES:(typeof PROMO_IMAGE_URL!=="undefined"&&PROMO_IMAGE_URL?[PROMO_IMAGE_URL]:[]))};
+const DEF={SHOP_NAME,SHOP_TAGLINE,WHATSAPP_NUMBER,DELIVERY_CHARGE,FREE_DELIVERY_ABOVE,MIN_ORDER,UPI_ID,QR_IMAGE_URL,ADMIN_PASSWORD,RESELL_ON:(typeof RESELL_ON!=="undefined"?!!RESELL_ON:true),RESELL_MAX:(typeof RESELL_MAX!=="undefined"?RESELL_MAX:20),DISTANCE_ON:(typeof DISTANCE_ON!=="undefined"?!!DISTANCE_ON:true),PER_KM_RATE:(typeof PER_KM_RATE!=="undefined"?PER_KM_RATE:2),ROAD_FACTOR:(typeof ROAD_FACTOR!=="undefined"?ROAD_FACTOR:1.3),SHOP_LAT:(typeof SHOP_LAT!=="undefined"?SHOP_LAT:null),SHOP_LNG:(typeof SHOP_LNG!=="undefined"?SHOP_LNG:null),PROMO_IMAGES:(typeof PROMO_IMAGES!=="undefined"&&Array.isArray(PROMO_IMAGES)?PROMO_IMAGES:(typeof PROMO_IMAGE_URL!=="undefined"&&PROMO_IMAGE_URL?[PROMO_IMAGE_URL]:[]))};
 const _sv=load("kirana_settings",{});
 let S=Object.assign({},DEF,_sv);
 if(!Array.isArray(_sv.PROMO_IMAGES)&&_sv.PROMO_IMAGE_URL)S.PROMO_IMAGES=[_sv.PROMO_IMAGE_URL]; /* purane single-banner se migrate */
@@ -20,6 +20,14 @@ const byId=id=>products.find(p=>p.id==id);
 const maxMargin=p=>Math.floor(p.price*Math.max(0,Math.min(100,+S.RESELL_MAX||0))/100);
 const pr=p=>p.price+(S.RESELL_ON?(margins[p.id]||0):0);
 const ticked=new Set();
+let custKm=null;
+const hasShopLoc=()=>[S.SHOP_LAT,S.SHOP_LNG].every(v=>v!==null&&v!==undefined&&v!==""&&isFinite(+v));
+const distActive=()=>!!S.DISTANCE_ON&&hasShopLoc();
+function kmBetween(a,b,c,d){
+  const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
 const upiOk=u=>/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(u);
 function cleanCart(){for(const id in cart){const p=byId(id);if(!p||!p.inStock||cart[id]<1)delete cart[id]}}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2500)}
@@ -89,8 +97,14 @@ function renderGrid(){
 function totals(){
   let sub=0,cnt=0;
   for(const id in cart){const p=byId(id);if(p){sub+=pr(p)*cart[id];cnt+=cart[id]}}
-  const del=cnt===0?0:(sub>=S.FREE_DELIVERY_ABOVE?0:S.DELIVERY_CHARGE);
-  return {sub,cnt,del,total:sub+del};
+  let del=0,kmChg=0;
+  if(cnt){
+    const base=+S.DELIVERY_CHARGE||0;
+    kmChg=(distActive()&&custKm!==null)?Math.round(custKm*(+S.PER_KM_RATE||0)):0;
+    const full=Math.max(base,kmChg);
+    del=sub>=S.FREE_DELIVERY_ABOVE?Math.max(0,full-base):full; /* free delivery me sirf fixed hissa maaf */
+  }
+  return {sub,cnt,del,kmChg,km:custKm,total:sub+del};
 }
 function renderBar(){
   const t=totals();
@@ -108,7 +122,8 @@ function renderCart(){
     <b style="min-width:54px;text-align:right">${inr(pr(p)*n)}</b></div>`}).join(""):`<p style="text-align:center;color:var(--mu);padding:24px">Cart khali hai / कार्ट खाली है</p>`;
   $("#bill").innerHTML=`<div><span>Items total / सामान</span><span>${inr(t.sub)}</span></div>
   <div><span>Delivery / डिलीवरी</span><span>${t.del?inr(t.del):"FREE"}</span></div>
-  ${t.cnt&&t.del?`<div style="font-size:12px;color:var(--mu)"><span>${inr(S.FREE_DELIVERY_ABOVE-t.sub)} aur lo, delivery free!</span></div>`:""}
+  ${t.cnt&&distActive()?`<div style="font-size:12px;color:var(--mu)"><span>${t.km!==null?`📏 Doori ~${t.km.toFixed(1)} km × ${inr(S.PER_KM_RATE)} = ${inr(t.kmChg)} (kam se kam ${inr(S.DELIVERY_CHARGE)})`:"📍 Door ke hisab se charge ke liye neeche location dein"}</span></div>`:""}
+  ${t.cnt&&t.sub<S.FREE_DELIVERY_ABOVE?`<div style="font-size:12px;color:var(--mu)"><span>${inr(S.FREE_DELIVERY_ABOVE-t.sub)} aur lo, ${inr(S.DELIVERY_CHARGE)} delivery free!</span></div>`:""}
   <div class="gt"><span>Grand Total / कुल</span><span>${inr(t.total)}</span></div>`;
   const w=$("#minWarn");
   if(t.cnt&&t.sub<S.MIN_ORDER){w.style.display="block";w.textContent=`⚠️ Minimum order ${inr(S.MIN_ORDER)} hai. ${inr(S.MIN_ORDER-t.sub)} ka aur saman jodein. / न्यूनतम ऑर्डर ${inr(S.MIN_ORDER)}`}
@@ -183,6 +198,7 @@ $("#locBtn").addEventListener("click",()=>{
   navigator.geolocation.getCurrentPosition(pos=>{
     locLink=`https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
     m.textContent="✅ Location mil gayi: "+locLink;
+    if(distActive()){custKm=kmBetween(+S.SHOP_LAT,+S.SHOP_LNG,pos.coords.latitude,pos.coords.longitude)*(+S.ROAD_FACTOR||1);renderCart();renderBar()}
   },()=>{m.textContent="❌ Location nahi mili. Permission allow karein ya pata likhein."},{enableHighAccuracy:true,timeout:15000});
 });
 
@@ -195,10 +211,11 @@ $("#waBtn").addEventListener("click",()=>{
   if(name.length<2)return toast("Naam likhein / नाम लिखें");
   if(!/^[6-9]\d{9}$/.test(phone))return toast("Sahi 10 digit phone number likhein");
   if(addr.length<8)return toast("Pura pata likhein / पूरा पता लिखें");
+  if(distActive()&&custKm===null)return toast("📍 Pehle 'Meri location use karo' dabayein, taaki doori ka charge lag sake");
   const lines=Object.keys(cart).map((id,i)=>{const p=byId(id),n=cart[id];return `${i+1}. ${p.name} (${p.unit}) x ${n} = ${inr(pr(p)*n)}`});
   const rl=resLines();
   const msg=[`🛒 *Naya Order - ${S.SHOP_NAME}*`,"",
-   `👤 Naam: ${name}`,`📞 Phone: ${phone}`,`🏠 Pata: ${addr}`,`📍 Location: ${locLink||"Nahi di"}`,"",
+   `👤 Naam: ${name}`,`📞 Phone: ${phone}`,`🏠 Pata: ${addr}`,`📍 Location: ${locLink||"Nahi di"}`,...(distActive()&&t.km!==null?[`📏 Doori: ~${t.km.toFixed(1)} km`]:[]),"",
    "*Items:*",...lines,"",...rl,
    `Subtotal: ${inr(t.sub)}`,`Delivery: ${t.del?inr(t.del):"FREE"}`,`*Total: ${inr(t.total)}*`,
    `💳 Payment: ${payMode()}`,`📝 Note: ${note||"-"}`].join("\n");
@@ -311,7 +328,7 @@ function showQr(){
 }
 function fillSettings(){
   $("#sName").value=S.SHOP_NAME;$("#sTag").value=S.SHOP_TAGLINE;$("#sWa").value=S.WHATSAPP_NUMBER;
-  $("#sDel").value=S.DELIVERY_CHARGE;$("#sFree").value=S.FREE_DELIVERY_ABOVE;$("#sMin").value=S.MIN_ORDER;
+  $("#sDel").value=S.DELIVERY_CHARGE;$("#sFree").value=S.FREE_DELIVERY_ABOVE;$("#sMin").value=S.MIN_ORDER;$("#sDistOn").checked=!!S.DISTANCE_ON;$("#sPerKm").value=S.PER_KM_RATE;$("#sRoad").value=S.ROAD_FACTOR;$("#sShopLat").value=S.SHOP_LAT===null?"":S.SHOP_LAT;$("#sShopLng").value=S.SHOP_LNG===null?"":S.SHOP_LNG;
   $("#sUpi").value=S.UPI_ID;$("#sResOn").checked=!!S.RESELL_ON;$("#sResMax").value=S.RESELL_MAX;$("#sPw").value="";$("#sQrFile").value="";
   qrTmp=S.QR_IMAGE_URL||"";
   $("#sQr").value=qrTmp.startsWith("data:")?"(uploaded image)":qrTmp;
@@ -339,6 +356,14 @@ $("#sQrFile").addEventListener("change",e=>{
   r.readAsDataURL(f);
 });
 $("#sQrClear").addEventListener("click",()=>{qrTmp="";$("#sQr").value="";$("#sQrFile").value="";showQr()});
+$("#sShopLoc").addEventListener("click",()=>{
+  if(!navigator.geolocation)return toast("Browser location support nahi karta");
+  toast("⏳ Location dhoondh rahe hain...");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    $("#sShopLat").value=pos.coords.latitude.toFixed(6);$("#sShopLng").value=pos.coords.longitude.toFixed(6);
+    toast("✅ Dukan ki location mil gayi - Save dabayein");
+  },()=>toast("❌ Location nahi mili, permission allow karein"),{enableHighAccuracy:true,timeout:15000});
+});
 $("#sSave").addEventListener("click",()=>{
   const name=$("#sName").value.trim(),tag=$("#sTag").value.trim(),wa=$("#sWa").value.replace(/\D/g,""),
         del=parseFloat($("#sDel").value),free=parseFloat($("#sFree").value),min=parseFloat($("#sMin").value),
@@ -349,12 +374,18 @@ $("#sSave").addEventListener("click",()=>{
   if(pw&&pw.length<6)return toast("Password kam se kam 6 akshar ka rakhein");
   const resOn=$("#sResOn").checked,resMax=parseFloat($("#sResMax").value);
   if(isNaN(resMax)||resMax<0||resMax>100)return toast("Reseller margin % 0 se 100 ke beech rakhein");
+  const distOn=$("#sDistOn").checked,perKm=parseFloat($("#sPerKm").value),road=parseFloat($("#sRoad").value);
+  const latS=$("#sShopLat").value.trim(),lngS=$("#sShopLng").value.trim(),lat=parseFloat(latS),lng=parseFloat(lngS);
+  if(isNaN(perKm)||perKm<0)return toast("Per km charge sahi bharein");
+  if(isNaN(road)||road<1||road>3)return toast("Sadak factor 1 se 3 ke beech rakhein");
+  if(latS||lngS){if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return toast("Dukan ki latitude/longitude sahi bharein")}
+  if(distOn&&(!latS||!lngS))return toast("Doori charge ke liye dukan ki location bharein");
   const rows=[...document.querySelectorAll(".pf")].map(r=>({img:r.querySelector(".sPromo").value.trim(),link:r.querySelector(".sPromoLink").value.trim()}));
   if(rows.some(x=>!x.img&&x.link))return toast("Click link ke saath image ka link bhi bharein");
   const promos=rows.filter(x=>x.img);
   if(promos.some(x=>!isUrl(x.img)||(x.link&&!isUrl(x.link))))return toast("Image aur click link https:// se shuru hone chahiye");
   S.SHOP_NAME=name;S.SHOP_TAGLINE=tag;S.WHATSAPP_NUMBER=wa;S.DELIVERY_CHARGE=del;S.FREE_DELIVERY_ABOVE=free;S.MIN_ORDER=min;S.UPI_ID=upi;
-  S.RESELL_ON=resOn;S.RESELL_MAX=resMax;S.QR_IMAGE_URL=qrTmp;S.PROMO_IMAGES=promos;delete S.PROMO_IMAGE_URL;
+  S.RESELL_ON=resOn;S.RESELL_MAX=resMax;S.DISTANCE_ON=distOn;S.PER_KM_RATE=perKm;S.ROAD_FACTOR=road;S.SHOP_LAT=latS?lat:null;S.SHOP_LNG=lngS?lng:null;S.QR_IMAGE_URL=qrTmp;S.PROMO_IMAGES=promos;delete S.PROMO_IMAGE_URL;
   if(pw)S.ADMIN_PASSWORD=pw;
   save("kirana_settings",S);
   applyHeader();renderBar();renderPayBox();renderGrid();$("#sPw").value="";
@@ -368,9 +399,9 @@ $("#sReset").addEventListener("click",()=>{
 });
 
 /* --- export / reset all --- */
-$("#aExport").addEventListener("click",()=>{
-  const j=JSON.stringify,o=$("#aOut");o.style.display="block";
-  o.value=`const SHOP_NAME = ${j(S.SHOP_NAME)};
+function cfgText(S,cats,products){
+  const j=JSON.stringify;
+  return `const SHOP_NAME = ${j(S.SHOP_NAME)};
 const SHOP_TAGLINE = ${j(S.SHOP_TAGLINE)};
 const WHATSAPP_NUMBER = ${j(S.WHATSAPP_NUMBER)};
 const DELIVERY_CHARGE = ${S.DELIVERY_CHARGE};
@@ -381,12 +412,61 @@ const QR_IMAGE_URL = ${j(S.QR_IMAGE_URL)};
 const PROMO_IMAGES = ${j(S.PROMO_IMAGES||[])};
 const RESELL_ON = ${!!S.RESELL_ON};
 const RESELL_MAX = ${+S.RESELL_MAX||0};
+const DISTANCE_ON = ${!!S.DISTANCE_ON};
+const PER_KM_RATE = ${+S.PER_KM_RATE||0};
+const ROAD_FACTOR = ${+S.ROAD_FACTOR||1};
+const SHOP_LAT = ${hasShopLoc()?+S.SHOP_LAT:"null"};
+const SHOP_LNG = ${hasShopLoc()?+S.SHOP_LNG:"null"};
 const ADMIN_PASSWORD = ${j(S.ADMIN_PASSWORD)};
 const CATEGORIES = ${j(cats)};
 const P = t => t;
 const PRODUCTS = ${j(products,null,1)};`;
-  o.select();try{document.execCommand("copy");toast("📋 Copy ho gaya - file ke CONFIG hisse me paste karein")}catch(e){toast("Text select hai, manually copy karein")}
+}
+function copyText(t,ta){
+  const ok=()=>toast("📋 Copy ho gaya");
+  const fb=()=>{ta.select();try{document.execCommand("copy");ok()}catch(e){toast("Text select hai, manually copy karein")}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+function mkBox(name,text,parent,tag){
+  const w=document.createElement("div");w.className="box";w.style.marginTop="12px";
+  const h=document.createElement("b");h.textContent="📄 "+name+(tag?" "+tag:"");
+  const ta=document.createElement("textarea");ta.readOnly=true;ta.style.cssText="min-height:140px;font-size:12px;margin-top:8px;font-family:monospace";
+  ta.value=text||"(Ye file load nahi hui - site ko hosting par kholkar dobara Export karein)";
+  const b1=document.createElement("button");b1.className="btn";b1.type="button";b1.textContent="📋 Copy "+name;
+  const b2=document.createElement("button");b2.className="btn alt";b2.type="button";b2.textContent="⬇️ Download "+name;
+  if(!text){b1.disabled=b2.disabled=true}
+  b1.onclick=()=>copyText(text,ta);
+  b2.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  w.append(h,ta,b1,b2);parent.appendChild(w);
+}
+$("#aExport").addEventListener("click",async()=>{
+  const box=$("#aOutBox");box.innerHTML="";
+  const cur=cfgText(S,cats,products),orig=cfgText(DEF,CATEGORIES,PRODUCTS),changed=cur!==orig;
+  const st=document.createElement("div");st.className="hint";st.style.cssText="font-size:13px;margin-top:10px";
+  st.textContent=changed
+    ?"✅ Admin panel se badlav mile. Admin se jo bhi badalta hai (products, categories, settings, resell) wo config.js me aata hai. Neeche config.js ka naya code hai - purani config.js ki jagah paste karein."
+    :"ℹ️ Admin panel se abhi koi badlav nahi hua. config.js wahi purani hai.";
+  box.appendChild(st);
+  mkBox("config.js",cur,box,changed?"(✏️ naya / badla hua)":"(koi badlav nahi)");
+  const d=document.createElement("details");d.style.marginTop="14px";
+  const sm=document.createElement("summary");sm.textContent="Baaki files: index.html, style.css, app.js (admin se inme koi badlav nahi hota)";sm.style.cssText="font-size:13px;font-weight:600;cursor:pointer;padding:8px 0";
+  d.appendChild(sm);box.appendChild(d);
+  let loaded=false;
+  d.addEventListener("toggle",async()=>{
+    if(!d.open||loaded)return;loaded=true;
+    const note=document.createElement("div");note.className="hint";note.textContent="⏳ Load ho raha hai...";d.appendChild(note);
+    let failed=false;
+    for(const name of ["index.html","style.css","app.js"]){
+      let t="";
+      try{const r=await fetch(name,{cache:"no-store"});if(!r.ok)throw 0;t=await r.text()}catch(e){failed=true}
+      mkBox(name,t,d);
+    }
+    note.textContent=failed?"⚠️ Kuch files load nahi hui (site hosting par kholein).":"Ye files abhi site par jaisi hain waisi hi hain.";
+  });
+  box.scrollIntoView({behavior:"smooth"});
+  toast(changed?"✅ Badlav ka naya code taiyar":"Koi badlav nahi mila");
 });
+
 $("#aReset").addEventListener("click",()=>{
   if(!confirm("Products, categories aur settings SAB original par laayein?"))return;
   ["kirana_products","kirana_cats","kirana_settings"].forEach(k=>localStorage.removeItem(k));
