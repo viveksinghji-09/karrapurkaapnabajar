@@ -116,7 +116,7 @@ function totals(){
 function renderBar(){
   const t=totals();
   $("#bar").classList.toggle("show",t.cnt>0);
-  $("#barL").textContent=`${t.cnt} items | ${inr(t.total)}`;
+  $("#barL").textContent=`${t.cnt} items | ${inr(t.sub)}`;
 }
 function renderCart(){
   cleanCart();
@@ -582,4 +582,4 @@ pruneMargins();
 applyHeader();
 cleanCart();
 renderChips();renderGrid();renderBar();
-                        
+                               
