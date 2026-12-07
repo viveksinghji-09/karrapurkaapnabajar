@@ -3,7 +3,7 @@
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:90px}
 button,input,select,textarea{font:inherit}
 header{background:var(--g);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:20}
-header h1{font-size:20px;user-select:none;display:inline-block}
+header h1{font-size:20px;user-select:none;-webkit-user-select:none;display:block;padding:4px 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 header p{font-size:13px;opacity:.9;margin-top:2px}
 #search{width:100%;margin-top:10px;height:44px;border:0;border-radius:12px;padding:0 14px;font-size:15px;outline:none}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 4px;scrollbar-width:none}
