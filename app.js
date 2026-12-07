@@ -582,4 +582,3 @@ pruneMargins();
 applyHeader();
 cleanCart();
 renderChips();renderGrid();renderBar();
-                               
