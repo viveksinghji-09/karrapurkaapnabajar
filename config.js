@@ -49,7 +49,7 @@ const PRODUCTS = [
   "id": 31,
   "name": "Crown LED TV 17 inch",
   "category": "Electronics",
-  "price": 2800,
+  "price": 4200,
   "unit": "1",
   "image": "https://5.imimg.com/data5/SELLER/Default/2025/1/480777259/KM/BC/WV/43166315/24inch-crown-smart-led-tv.jpeg",
   "inStock": true
@@ -61,6 +61,78 @@ const PRODUCTS = [
   "price": 20,
   "unit": "1 pc",
   "image": "https://myawse-commerceapp.s3.ap-south-1.amazonaws.com/DEVFOLDER/1795099681082-412c0b70-8d60-48ab-a294-95f374.jpg",
+  "inStock": true
+ },
+ {
+  "id": 33,
+  "name": "Paramount ZARA-3 Blutooth Speaker",
+  "category": "Electronics",
+  "price": 380,
+  "unit": "1 pc",
+  "image": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/speaker/home-audio-speaker/z/t/g/zara-3-bluetooth-speaker-with-torch-santosh-original-imagvwz6wdhbzze9.jpeg?q=70",
+  "inStock": true
+ },
+ {
+  "id": 34,
+  "name": "Roxi l Blutooth Speaker",
+  "category": "Electronics",
+  "price": 350,
+  "unit": "1 pc",
+  "image": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/speaker/soundbar/p/n/p/wodden-bluetooth-portable-speaker-qabila-original-imahmf8bv6kqhx6f.jpeg?q=70",
+  "inStock": true
+ },
+ {
+  "id": 35,
+  "name": "MZ M412SP Blutooth Speaker",
+  "category": "Electronics",
+  "price": 280,
+  "unit": "1 pc",
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRt-INIX1nfc9gKUoifqwSRkoemSjY6m5B0uPXi0lIt9Nt1cDPjSCZDbc6h&s=10",
+  "inStock": true
+ },
+ {
+  "id": 36,
+  "name": "Cyomi Star",
+  "category": "Electronics",
+  "price": 250,
+  "unit": "1 pc",
+  "image": "https://m.media-amazon.com/images/I/61Cne6jA1mL._AC_UF1000,1000_QL80_.jpg",
+  "inStock": true
+ },
+ {
+  "id": 37,
+  "name": "MZ Bike Blutooth Speaker",
+  "category": "Electronics",
+  "price": 450,
+  "unit": "1 pc",
+  "image": "https://m.media-amazon.com/images/I/71RCTNhi8gL.jpg",
+  "inStock": true
+ },
+ {
+  "id": 38,
+  "name": "MZ M413SP",
+  "category": "Electronics",
+  "price": 320,
+  "unit": "1 pc",
+  "image": "https://m.media-amazon.com/images/I/61wtJszaHuL.jpg",
+  "inStock": true
+ },
+ {
+  "id": 39,
+  "name": "Digital Multimeter",
+  "category": "Electronics",
+  "price": 350,
+  "unit": "1 pc",
+  "image": "https://m.media-amazon.com/images/I/71bmdkagOtL._AC_UF1000,1000_QL80_.jpg",
+  "inStock": true
+ },
+ {
+  "id": 40,
+  "name": "HANDHELD MEGAPHONE",
+  "category": "Electronics",
+  "price": 550,
+  "unit": "1 pc",
+  "image": "https://m.media-amazon.com/images/I/61c2lTQwjUL._AC_UF894,1000_QL80_.jpg",
   "inStock": true
  }
 ];
