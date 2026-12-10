@@ -15,7 +15,7 @@ const ROAD_FACTOR = 1.3;
 const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
+const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","Slippers & Shoes","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना","Stationery/स्टेशनरी"];
 const P = t => t;
 const PRODUCTS = [
  {
@@ -133,42 +133,6 @@ const PRODUCTS = [
   "price": 550,
   "unit": "1 pc",
   "image": "https://m.media-amazon.com/images/I/61c2lTQwjUL._AC_UF894,1000_QL80_.jpg",
-  "inStock": true
- },
- {
-  "id": 41,
-  "name": "A.P Laal Baam",
-  "category": "➕ Health & Personal Care 🏥",
-  "price": 40,
-  "unit": "12 gm",
-  "image": "https://images.apollo247.in/pub/media/catalog/product/A/P/APS0038_1.jpg",
-  "inStock": true
- },
- {
-  "id": 42,
-  "name": "Himalya Baby Powder",
-  "category": "➕ Health & Personal Care 🏥",
-  "price": 50,
-  "unit": "50gm",
-  "image": "https://annachy-prod-assets.annachy.com/pims/products-v1/BC00038050G_2-image1_v1777883788050.webp",
-  "inStock": true
- },
- {
-  "id": 43,
-  "name": "VpoRub Vicks",
-  "category": "➕ Health & Personal Care 🏥",
-  "price": 60,
-  "unit": "10ml",
-  "image": "https://www.genmed.in/uploads/product/main/202412/5994_1_4593.png",
-  "inStock": true
- },
- {
-  "id": 44,
-  "name": "BabyRub Vicks",
-  "category": "➕ Health & Personal Care 🏥",
-  "price": 60,
-  "unit": "10ml",
-  "image": "https://m.media-amazon.com/images/I/51Btb2s4qBL.jpg",
   "inStock": true
  }
 ];
