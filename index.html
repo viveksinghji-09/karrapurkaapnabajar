@@ -73,6 +73,8 @@
       <label>Price ₹</label><input type="number" id="aPrice" min="0" inputmode="decimal">
       <label>Unit (1 kg, 500 ml)</label><input type="text" id="aUnit">
       <label>Image URL (https)</label><input type="url" id="aImg">
+      <label>🎬 Video link (optional) - YouTube / .mp4 / Google Drive</label><input type="url" id="aVid" placeholder="https://youtu.be/...">
+      <div class="hint">Video link dalne par product ki image par ▶ dikhega aur image par tap karte hi video apne aap chalega.</div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aStock" checked style="width:22px;height:22px"> Stock me hai</label>
       <button class="btn" id="aSave">💾 Save Product</button>
       <button class="btn alt" id="aClear">Naya form</button>
@@ -146,9 +148,17 @@
   <button class="btn alt" id="rSelf" type="button">🛒 Khud apne customer ke liye order karo</button>
 </div></div>
 
+<!-- VIDEO POPUP -->
+<div class="ov" id="vidOv"><div class="vwrap">
+  <button class="x vx" data-close="vidOv" type="button">✕</button>
+  <div id="vidBox"></div>
+  <div id="vidTitle"></div>
+</div></div>
+
 <div id="toast"></div>
 
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
-</html>
+    </html>
+    
