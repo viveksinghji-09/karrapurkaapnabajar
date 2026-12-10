@@ -129,3 +129,4 @@ textarea{min-height:70px}
 .szck input{display:none}
 .szck span{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:40px;padding:0 10px;border:1.5px solid #cfd8cf;border-radius:8px;background:#fff;font-weight:700;font-size:13px;cursor:pointer}
 .szck input:checked+span{background:var(--g);border-color:var(--g);color:#fff}
+                                                                                                         
