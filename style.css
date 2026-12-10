@@ -116,3 +116,16 @@ textarea{min-height:70px}
 
 .rck{display:flex;align-items:center;gap:6px;margin:6px 0 0;color:#e65100;font-weight:700;font-size:13px;cursor:pointer}
 .rck input{width:22px;height:22px;accent-color:#e65100;flex:0 0 22px}
+
+/* sizes */
+.szs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;border-radius:10px}
+.sz{min-width:38px;height:36px;padding:0 8px;border:1.5px solid #cfd8cf;background:#fff;color:var(--tx);border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}
+.sz.on{background:var(--g);border-color:var(--g);color:#fff}
+.szin{font-size:11px;color:var(--g);font-weight:600;margin-top:6px}
+.szs.need{outline:2px solid var(--rd);outline-offset:3px;animation:shk .4s}
+@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.szopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.szck{display:inline-block;margin:0}
+.szck input{display:none}
+.szck span{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:40px;padding:0 10px;border:1.5px solid #cfd8cf;border-radius:8px;background:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.szck input:checked+span{background:var(--g);border-color:var(--g);color:#fff}
