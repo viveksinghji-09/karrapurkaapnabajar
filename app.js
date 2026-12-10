@@ -113,14 +113,14 @@ function openVideo(id){
   const p=byId(id);if(!p)return;
   const hasV=!!(p.video&&isUrl(p.video));
   if(!p.image&&!hasV)return;
-  const box=$("#vidBox");box.className="img";
+  $(".vwrap").classList.add("sq");const box=$("#vidBox");box.className="img";
   box.innerHTML=(p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div class="vph">🛍️</div>`)+(hasV?`<button type="button" class="vplay" data-vplay="${p.id}" aria-label="Video chalao">▶</button>`:"");
   $("#vidTitle").textContent=p.name;
   $("#vidOv").classList.add("open");
 }
 function playVideo(id){
   const p=byId(id);if(!p||!p.video||!isUrl(p.video))return;
-  const box=$("#vidBox");box.className="";box.innerHTML=videoEmbed(p.video);
+  $(".vwrap").classList.remove("sq");const box=$("#vidBox");box.className="";box.innerHTML=videoEmbed(p.video);
   const v=box.querySelector("video");if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
 }
 document.addEventListener("click",e=>{
@@ -306,7 +306,7 @@ function showTab(id){
 }
 function openAdmin(){
   showTab("pProd");clearForm();renderAdm();renderCats();fillSettings();
-  $("#admOv").classList.add("open");
+    $("#admOv").classList.add("open");
 }
 
 /* --- products --- */
@@ -661,3 +661,4 @@ pruneMargins();
 applyHeader();
 cleanCart();
 renderChips();renderGrid();renderBar();
+                                                         
