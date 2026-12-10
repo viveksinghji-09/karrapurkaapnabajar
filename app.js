@@ -101,7 +101,7 @@ function renderChips(){
   const list=["All",...cats];
   $("#chips").innerHTML=list.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 }
-const mediaHTML=p=>p.video&&isUrl(p.video)?`<div class="pm" data-vid="${p.id}">${imgHTML(p)}<span class="pbadge">▶</span></div>`:imgHTML(p);
+const mediaHTML=p=>(p.image||(p.video&&isUrl(p.video)))?`<div class="pm" data-vid="${p.id}">${imgHTML(p)}</div>`:imgHTML(p);
 function videoEmbed(u){
   const yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i);
   if(yt)return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
@@ -110,13 +110,23 @@ function videoEmbed(u){
   return `<video src="${esc(u)}" controls autoplay playsinline onerror="this.outerHTML='<div>Video nahi chal rahi.<br><a href=&quot;${esc(u)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Yahan tap karke kholein</a></div>'"></video>`;
 }
 function openVideo(id){
-  const p=byId(id);if(!p||!p.video||!isUrl(p.video))return;
-  $("#vidBox").innerHTML=videoEmbed(p.video);
+  const p=byId(id);if(!p)return;
+  const hasV=!!(p.video&&isUrl(p.video));
+  if(!p.image&&!hasV)return;
+  const box=$("#vidBox");box.className="img";
+  box.innerHTML=(p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div class="vph">🛍️</div>`)+(hasV?`<button type="button" class="vplay" data-vplay="${p.id}" aria-label="Video chalao">▶</button>`:"");
   $("#vidTitle").textContent=p.name;
   $("#vidOv").classList.add("open");
-  const v=$("#vidBox video");if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
 }
-document.addEventListener("click",e=>{const v=e.target.closest("[data-vid]");if(v)openVideo(v.dataset.vid)});
+function playVideo(id){
+  const p=byId(id);if(!p||!p.video||!isUrl(p.video))return;
+  const box=$("#vidBox");box.className="";box.innerHTML=videoEmbed(p.video);
+  const v=box.querySelector("video");if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+}
+document.addEventListener("click",e=>{
+  const v=e.target.closest("[data-vid]");if(v){openVideo(v.dataset.vid);return}
+  const pb=e.target.closest("[data-vplay]");if(pb)playVideo(pb.dataset.vplay);
+});
 new MutationObserver(()=>{if(!$("#vidOv").classList.contains("open"))$("#vidBox").innerHTML=""}).observe($("#vidOv"),{attributes:true,attributeFilter:["class"]});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#vidOv").classList.remove("open")});
 function cardHTML(p){
