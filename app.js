@@ -101,6 +101,24 @@ function renderChips(){
   const list=["All",...cats];
   $("#chips").innerHTML=list.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 }
+const mediaHTML=p=>p.video&&isUrl(p.video)?`<div class="pm" data-vid="${p.id}">${imgHTML(p)}<span class="pbadge">▶</span></div>`:imgHTML(p);
+function videoEmbed(u){
+  const yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i);
+  if(yt)return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  const dr=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/i);
+  if(dr)return `<iframe src="https://drive.google.com/file/d/${dr[1]}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  return `<video src="${esc(u)}" controls autoplay playsinline onerror="this.outerHTML='<div>Video nahi chal rahi.<br><a href=&quot;${esc(u)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Yahan tap karke kholein</a></div>'"></video>`;
+}
+function openVideo(id){
+  const p=byId(id);if(!p||!p.video||!isUrl(p.video))return;
+  $("#vidBox").innerHTML=videoEmbed(p.video);
+  $("#vidTitle").textContent=p.name;
+  $("#vidOv").classList.add("open");
+  const v=$("#vidBox video");if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+}
+document.addEventListener("click",e=>{const v=e.target.closest("[data-vid]");if(v)openVideo(v.dataset.vid)});
+new MutationObserver(()=>{if(!$("#vidOv").classList.contains("open"))$("#vidBox").innerHTML=""}).observe($("#vidOv"),{attributes:true,attributeFilter:["class"]});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#vidOv").classList.remove("open")});
 function cardHTML(p){
   const hs=hasSizes(p)&&p.inStock,sel=hs&&p.sizes.includes(selSize[p.id])?selSize[p.id]:"";
   const key=hasSizes(p)?(sel?p.id+"~"+sel:""):String(p.id);
@@ -112,7 +130,7 @@ function cardHTML(p){
   else act=`<button class="add" data-add="${esc(key)}">ADD</button>`;
   const szs=hs?`<div class="szs" data-szrow="${p.id}">${p.sizes.map(s=>`<button type="button" class="sz${s===sel?" on":""}" data-sz="${p.id}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:"";
   const inC=hs?p.sizes.filter(s=>cart[p.id+"~"+s]).map(s=>`${esc(s)}×${cart[p.id+"~"+s]}`).join(", "):"";
-  return `<div class="card ${p.inStock?"":"out"}" data-pid="${p.id}">${imgHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div>${szs}${inC?`<div class="szin">🛒 Cart me: ${inC}</div>`:""}<div class="row"><span class="price">${inr(pr(p))}</span>${act}</div></div>`;
+  return `<div class="card ${p.inStock?"":"out"}" data-pid="${p.id}">${mediaHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div>${szs}${inC?`<div class="szin">🛒 Cart me: ${inC}</div>`:""}<div class="row"><span class="price">${inr(pr(p))}</span>${act}</div></div>`;
 }
 function renderCard(id){
   const el=document.querySelector(`.card[data-pid="${id}"]`),p=byId(id);if(!el||!p)return;
@@ -288,7 +306,7 @@ function fillCatSelect(sel){
   if(sel&&cats.includes(sel))$("#aCat").value=sel;else if(cats.includes(cur))$("#aCat").value=cur;
 }
 function clearForm(){
-  $("#aId").value="";$("#aName").value="";$("#aPrice").value="";$("#aUnit").value="";$("#aImg").value="";$("#aStock").checked=true;
+  $("#aId").value="";$("#aName").value="";$("#aPrice").value="";$("#aUnit").value="";$("#aImg").value="";$("#aVid").value="";$("#aStock").checked=true;
   fillCatSelect();sizeUI(guessType($("#aCat").value),null);$("#admTitle").textContent="Naya Product Jodo";
 }
 function persist(){save("kirana_products",products);cleanCart();save("kirana_cart",cart);renderGrid();renderBar();renderAdm()}
@@ -296,13 +314,13 @@ function renderAdm(){
   const f=$("#aFind").value.trim().toLowerCase();
   const list=products.filter(p=>!f||p.name.toLowerCase().includes(f)||p.category.toLowerCase().includes(f));
   $("#pCount").textContent=products.length;
-  $("#admList").innerHTML=list.map(p=>`<div class="ar"><div class="nm"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${esc(p.unit)} • ${inr(p.price)} • ${p.inStock?"✅ Stock":"🚫 Khatam"}${hasSizes(p)?` • 📏 ${esc(p.sizes.join(", "))}`:""}</small></div>
+  $("#admList").innerHTML=list.map(p=>`<div class="ar"><div class="nm"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${esc(p.unit)} • ${inr(p.price)} • ${p.inStock?"✅ Stock":"🚫 Khatam"}${hasSizes(p)?` • 📏 ${esc(p.sizes.join(", "))}`:""}${p.video?" • 🎬":""}</small></div>
   <button data-ae="${p.id}">✏️</button><button data-as="${p.id}">${p.inStock?"🚫":"✅"}</button><button data-ad="${p.id}">🗑️</button></div>`).join("")||`<p class="hint">Koi product nahi.</p>`;
 }
 $("#aFind").addEventListener("input",renderAdm);
 $("#admList").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.ae){const p=byId(b.dataset.ae);fillCatSelect(p.category);$("#aId").value=p.id;$("#aName").value=p.name;$("#aPrice").value=p.price;$("#aUnit").value=p.unit;$("#aImg").value=p.image||"";$("#aStock").checked=p.inStock;sizeUI(hasSizes(p)?(p.sizeType||guessType(p.category)||"cloth"):guessType(p.category),hasSizes(p)?p.sizes:null);$("#admTitle").textContent="Edit: "+p.name;$("#admForm").scrollIntoView({behavior:"smooth"})}
+  if(b.dataset.ae){const p=byId(b.dataset.ae);fillCatSelect(p.category);$("#aId").value=p.id;$("#aName").value=p.name;$("#aPrice").value=p.price;$("#aUnit").value=p.unit;$("#aImg").value=p.image||"";$("#aVid").value=p.video||"";$("#aStock").checked=p.inStock;sizeUI(hasSizes(p)?(p.sizeType||guessType(p.category)||"cloth"):guessType(p.category),hasSizes(p)?p.sizes:null);$("#admTitle").textContent="Edit: "+p.name;$("#admForm").scrollIntoView({behavior:"smooth"})}
   else if(b.dataset.as){const p=byId(b.dataset.as);p.inStock=!p.inStock;persist()}
   else if(b.dataset.ad){const p=byId(b.dataset.ad);if(confirm(`"${p.name}" delete karein?`)){products=products.filter(x=>x.id!=p.id);persist()}}
 });
@@ -310,12 +328,14 @@ $("#aSave").addEventListener("click",()=>{
   const name=$("#aName").value.trim(),price=parseFloat($("#aPrice").value),unit=$("#aUnit").value.trim(),category=$("#aCat").value;
   if(!cats.length)return toast("Pehle Categories tab me category banayein");
   if(!name||isNaN(price)||price<0||!unit)return toast("Naam, price aur unit zaroori hain");
-  const sz=readSizes();
+  const sz=readSizes(),vid=$("#aVid").value.trim();
+  if(vid&&!isUrl(vid))return toast("Video link https:// se shuru hona chahiye");
   if(sz.type&&!sz.sizes.length)return toast("Kam se kam ek size chuniye");
   const data={name,category,price,unit,image:$("#aImg").value.trim(),inStock:$("#aStock").checked};
+  if(vid)data.video=vid;
   if(sz.sizes.length){data.sizeType=sz.type;data.sizes=sz.sizes}
   const id=$("#aId").value;
-  if(id){const p=byId(id);Object.assign(p,data);if(!sz.sizes.length){delete p.sizes;delete p.sizeType}}
+  if(id){const p=byId(id);Object.assign(p,data);if(!vid)delete p.video;if(!sz.sizes.length){delete p.sizes;delete p.sizeType}}
   else{products.push({id:Math.max(0,...products.map(p=>p.id))+1,...data})}
   persist();clearForm();toast("✅ Save ho gaya");
 });
@@ -631,4 +651,3 @@ pruneMargins();
 applyHeader();
 cleanCart();
 renderChips();renderGrid();renderBar();
-              
