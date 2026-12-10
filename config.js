@@ -6,7 +6,7 @@ const FREE_DELIVERY_ABOVE = 499;
 const MIN_ORDER = 99;
 const UPI_ID = "8770160247@ybl";
 const QR_IMAGE_URL = "https://i.ibb.co/QjQkbsvG/Account-QRCode-Union-Bank-Of-India-3042-LIGHT-THEME-2.jpg";
-const PROMO_IMAGES = [{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png\"","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"}];
+const PROMO_IMAGES = [{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png\"","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"},{"img":"https://i.ibb.co/Ndjg7M91/file-0000000061a8820790e80cad0f6a8a10.png","link":"https://www.instagram.com/karrapur_ka_apna_bajar?avpt=MWVoa3B0NHE0emYwaw=="}];
 const RESELL_ON = true;
 const RESELL_MAX = 15;
 const DISTANCE_ON = true;
@@ -15,7 +15,7 @@ const ROAD_FACTOR = 1.3;
 const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","Slippers & Shoes","🎂 Bakery 🧁","Vegitable/सब्जीया","Kirana/किराना","Stationery/स्टेशनरी"];
+const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
 const P = t => t;
 const PRODUCTS = [
  {
@@ -134,5 +134,81 @@ const PRODUCTS = [
   "unit": "1 pc",
   "image": "https://m.media-amazon.com/images/I/61c2lTQwjUL._AC_UF894,1000_QL80_.jpg",
   "inStock": true
+ },
+ {
+  "id": 41,
+  "name": "A.P Laal Baam",
+  "category": "➕ Health & Personal Care 🏥",
+  "price": 40,
+  "unit": "12 gm",
+  "image": "https://images.apollo247.in/pub/media/catalog/product/A/P/APS0038_1.jpg",
+  "inStock": true
+ },
+ {
+  "id": 42,
+  "name": "Himalya Baby Powder",
+  "category": "➕ Health & Personal Care 🏥",
+  "price": 50,
+  "unit": "50gm",
+  "image": "https://annachy-prod-assets.annachy.com/pims/products-v1/BC00038050G_2-image1_v1777883788050.webp",
+  "inStock": true
+ },
+ {
+  "id": 43,
+  "name": "VpoRub Vicks",
+  "category": "➕ Health & Personal Care 🏥",
+  "price": 60,
+  "unit": "10ml",
+  "image": "https://www.genmed.in/uploads/product/main/202412/5994_1_4593.png",
+  "inStock": true
+ },
+ {
+  "id": 44,
+  "name": "BabyRub Vicks",
+  "category": "➕ Health & Personal Care 🏥",
+  "price": 60,
+  "unit": "10ml",
+  "image": "https://m.media-amazon.com/images/I/51Btb2s4qBL.jpg",
+  "inStock": true
+ },
+ {
+  "id": 45,
+  "name": "Wiskar Baggy Fit",
+  "category": "Clothes/कपड़े",
+  "price": 500,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/nqcRxFp5/IMG-20261210-WA0006.jpg",
+  "inStock": true,
+  "sizeType": "cloth",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "28",
+   "30",
+   "32",
+   "34"
+  ]
+ },
+ {
+  "id": 46,
+  "name": "👖 Jeans",
+  "category": "Clothes/कपड़े",
+  "price": 500,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/zWVtb1bN/IMG-20261210-WA0011.jpg",
+  "inStock": true,
+  "sizeType": "cloth",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "28",
+   "30",
+   "32",
+   "34"
+  ]
  }
 ];
