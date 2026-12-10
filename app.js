@@ -11,11 +11,24 @@ let S=Object.assign({},DEF,_sv);
 if(!Array.isArray(_sv.PROMO_IMAGES)&&_sv.PROMO_IMAGE_URL)S.PROMO_IMAGES=[_sv.PROMO_IMAGE_URL]; /* purane single-banner se migrate */
 let cats=load("kirana_cats",null)||[...CATEGORIES];
 let products=load("kirana_products",null)||PRODUCTS.map(p=>({...p}));
+if(!load("kirana_mig_shoes",false)){
+  if(!cats.some(c=>/slipper|shoe/i.test(c))){const i=cats.findIndex(c=>/^Clothes/.test(c));cats.splice(i<0?cats.length:i+1,0,"Slippers & Shoes");save("kirana_cats",cats)}
+  save("kirana_mig_shoes",true);
+}
 let cart=load("kirana_cart",{});
 let cat="All",q="";
 let ordered=load("kirana_ordered",[]),margins=load("kirana_margins",{}),ref=load("kirana_ref",null),me=load("kirana_reseller",{}),focusId=null;
 
 const byId=id=>products.find(p=>p.id==id);
+/* sizes: cart key = "id" (bina size) ya "id~size" */
+const SIZE_SETS={cloth:["S","M","L","XL","XXL","3XL","Free Size"],shoe:["5","6","7","8","9","10","11","12"]};
+const guessType=c=>/cloth|कपड़े|kapd|garment|shirt|dress/i.test(c)?"cloth":/shoe|slipper|joot|chappal|चप्पल|जूते|जूता/i.test(c)?"shoe":"";
+const pid=k=>String(k).split("~")[0];
+const ksize=k=>{k=String(k);const i=k.indexOf("~");return i<0?"":k.slice(i+1)};
+const cartP=k=>byId(pid(k));
+const hasSizes=p=>!!p&&Array.isArray(p.sizes)&&p.sizes.length>0;
+const inCart=id=>Object.keys(cart).some(k=>pid(k)==id);
+const selSize={};
 /* resell helpers */
 const maxMargin=p=>Math.floor(p.price*Math.max(0,Math.min(100,+S.RESELL_MAX||0))/100);
 const pr=p=>p.price+(S.RESELL_ON?(margins[p.id]||0):0);
@@ -24,7 +37,7 @@ let custKm=null;
 /* margin sirf cart ke items (ya link se khule product) par lagta hai - baaki jagah normal price */
 function pruneMargins(){
   let c=false;
-  for(const id in margins){if(!cart[id]&&id!=focusId){delete margins[id];c=true}}
+  for(const id in margins){if(!inCart(id)&&id!=focusId){delete margins[id];c=true}}
   if(ref&&!Object.keys(margins).length){ref=null;c=true}
   if(c)saveRef();
 }
@@ -36,7 +49,7 @@ function kmBetween(a,b,c,d){
   return 2*R*Math.asin(Math.sqrt(h));
 }
 const upiOk=u=>/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(u);
-function cleanCart(){for(const id in cart){const p=byId(id);if(!p||!p.inStock||cart[id]<1)delete cart[id]}}
+function cleanCart(){for(const k in cart){const p=cartP(k),s=ksize(k);if(!p||!p.inStock||cart[k]<1||(hasSizes(p)?!p.sizes.includes(s):!!s))delete cart[k]}}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2500)}
 const imgHTML=p=>p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'🛍️'}))">`:`<div class="ph">🛍️</div>`;
 
@@ -88,22 +101,33 @@ function renderChips(){
   const list=["All",...cats];
   $("#chips").innerHTML=list.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 }
+function cardHTML(p){
+  const hs=hasSizes(p)&&p.inStock,sel=hs&&p.sizes.includes(selSize[p.id])?selSize[p.id]:"";
+  const key=hasSizes(p)?(sel?p.id+"~"+sel:""):String(p.id);
+  const n=key?(cart[key]||0):0;
+  let act;
+  if(!p.inStock)act=`<span class="khatam">Khatam / खत्म</span>`;
+  else if(n)act=`<div class="step"><button data-dec="${esc(key)}">−</button><span>${n}</span><button data-inc="${esc(key)}">+</button></div>`;
+  else if(hs&&!sel)act=`<button class="add" data-need="${p.id}">ADD</button>`;
+  else act=`<button class="add" data-add="${esc(key)}">ADD</button>`;
+  const szs=hs?`<div class="szs" data-szrow="${p.id}">${p.sizes.map(s=>`<button type="button" class="sz${s===sel?" on":""}" data-sz="${p.id}" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:"";
+  const inC=hs?p.sizes.filter(s=>cart[p.id+"~"+s]).map(s=>`${esc(s)}×${cart[p.id+"~"+s]}`).join(", "):"";
+  return `<div class="card ${p.inStock?"":"out"}" data-pid="${p.id}">${imgHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div>${szs}${inC?`<div class="szin">🛒 Cart me: ${inC}</div>`:""}<div class="row"><span class="price">${inr(pr(p))}</span>${act}</div></div>`;
+}
+function renderCard(id){
+  const el=document.querySelector(`.card[data-pid="${id}"]`),p=byId(id);if(!el||!p)return;
+  const t=document.createElement("div");t.innerHTML=cardHTML(p);
+  const n=t.firstElementChild;n.style.animation="none";el.replaceWith(n);
+}
 function renderGrid(){
   const s=q.trim().toLowerCase();
   const list=products.filter(p=>focusId!=null?p.id==focusId:((cat==="All"||p.category===cat)&&(!s||p.name.toLowerCase().includes(s)||p.category.toLowerCase().includes(s))));
   $("#empty").style.display=list.length?"none":"block";
-  $("#grid").innerHTML=list.map(p=>{
-    const n=cart[p.id]||0;
-    let act;
-    if(!p.inStock)act=`<span class="khatam">Khatam / खत्म</span>`;
-    else if(n)act=`<div class="step"><button data-dec="${p.id}">−</button><span>${n}</span><button data-inc="${p.id}">+</button></div>`;
-    else act=`<button class="add" data-add="${p.id}">ADD</button>`;
-    return `<div class="card ${p.inStock?"":"out"}">${imgHTML(p)}<h3>${esc(p.name)}</h3><div class="unit">${esc(p.unit)}</div><div class="row"><span class="price">${inr(pr(p))}</span>${act}</div></div>`;
-  }).join("");
+  $("#grid").innerHTML=list.map(cardHTML).join("");
 }
 function totals(){
   let sub=0,cnt=0;
-  for(const id in cart){const p=byId(id);if(p){sub+=pr(p)*cart[id];cnt+=cart[id]}}
+  for(const id in cart){const p=cartP(id);if(p){sub+=pr(p)*cart[id];cnt+=cart[id]}}
   let del=0,kmChg=0;
   if(cnt){
     const base=+S.DELIVERY_CHARGE||0;
@@ -123,9 +147,9 @@ function renderCart(){
   const t=totals();
   const ids=Object.keys(cart);
   $("#cartList").innerHTML=ids.length?ids.map(id=>{
-    const p=byId(id),n=cart[id];
-    return `<div class="ci">${imgHTML(p)}<div class="nm">${esc(p.name)}<small>${esc(p.unit)} • ${inr(pr(p))}</small>${S.RESELL_ON?`<label class="rck"><input type="checkbox" data-rck="${id}" ${ticked.has(+id)?"checked":""}> 💰 Resell karo</label>`:""}</div>
-    <div class="step"><button data-dec="${id}">−</button><span>${n}</span><button data-inc="${id}">+</button></div>
+    const p=cartP(id),n=cart[id],sz=ksize(id);
+    return `<div class="ci">${imgHTML(p)}<div class="nm">${esc(p.name)}<small>${esc(p.unit)}${sz?` • 📏 Size: <b>${esc(sz)}</b>`:""} • ${inr(pr(p))}</small>${S.RESELL_ON?`<label class="rck"><input type="checkbox" data-rck="${p.id}" ${ticked.has(+p.id)?"checked":""}> 💰 Resell karo</label>`:""}</div>
+    <div class="step"><button data-dec="${esc(id)}">−</button><span>${n}</span><button data-inc="${esc(id)}">+</button></div>
     <b style="min-width:54px;text-align:right">${inr(pr(p)*n)}</b></div>`}).join(""):`<p style="text-align:center;color:var(--mu);padding:24px">Cart khali hai / कार्ट खाली है</p>`;
   $("#bill").innerHTML=`<div><span>Items total / सामान</span><span>${inr(t.sub)}</span></div>
   <div><span>Delivery / डिलीवरी</span><span>${t.del?inr(t.del):"FREE"}</span></div>
@@ -138,7 +162,7 @@ function renderCart(){
   renderPayBox();
 }
 function refresh(){cleanCart();pruneMargins();save("kirana_cart",cart);renderGrid();renderBar();if($("#cartOv").classList.contains("open")){renderCart();if(!Object.keys(cart).length)setTimeout(()=>$("#cartOv").classList.remove("open"),400)}}
-function change(id,d){const p=byId(id);if(!p||!p.inStock)return;cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];refresh()}
+function change(id,d){const p=cartP(id);if(!p||!p.inStock)return;cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];refresh()}
 
 /* events */
 document.addEventListener("click",e=>{
@@ -146,6 +170,12 @@ document.addEventListener("click",e=>{
   if(b.dataset.add)change(b.dataset.add,1);
   else if(b.dataset.inc)change(b.dataset.inc,1);
   else if(b.dataset.dec)change(b.dataset.dec,-1);
+  else if(b.dataset.sz){selSize[b.dataset.sz]=b.dataset.v;renderCard(b.dataset.sz)}
+  else if(b.dataset.need){
+    toast("📏 Pehle size chuniye / साइज़ चुनें");
+    const r=document.querySelector(`[data-szrow="${b.dataset.need}"]`);
+    if(r){r.classList.remove("need");void r.offsetWidth;r.classList.add("need");setTimeout(()=>r.classList.remove("need"),1200)}
+  }
   else if(b.dataset.cat){clearFocus();cat=b.dataset.cat;renderChips();renderGrid()}
   else if(b.dataset.close)$("#"+b.dataset.close).classList.remove("open");
   else if(b.dataset.tab)showTab(b.dataset.tab);
@@ -219,7 +249,7 @@ $("#waBtn").addEventListener("click",()=>{
   if(!/^[6-9]\d{9}$/.test(phone))return toast("Sahi 10 digit phone number likhein");
   if(addr.length<8)return toast("Pura pata likhein / पूरा पता लिखें");
   if(distActive()&&custKm===null)return toast("📍 Pehle 'Meri location use karo' dabayein, taaki doori ka charge lag sake");
-  const lines=Object.keys(cart).map((id,i)=>{const p=byId(id),n=cart[id];return `${i+1}. ${p.name} (${p.unit}) x ${n} = ${inr(pr(p)*n)}`});
+  const lines=Object.keys(cart).map((id,i)=>{const p=cartP(id),n=cart[id],sz=ksize(id);return `${i+1}. ${p.name} (${p.unit})${sz?` [Size: ${sz}]`:""} x ${n} = ${inr(pr(p)*n)}`});
   const rl=resLines();
   const msg=[`🛒 *Naya Order - ${S.SHOP_NAME}*`,"",
    `👤 Naam: ${name}`,`📞 Phone: ${phone}`,`🏠 Pata: ${addr}`,`📍 Location: ${locLink||"Nahi di"}`,...(distActive()&&t.km!==null?[`📏 Doori: ~${t.km.toFixed(1)} km`]:[]),"",
@@ -228,7 +258,7 @@ $("#waBtn").addEventListener("click",()=>{
    `💳 Payment: ${payMode()}`,`📝 Note: ${note||"-"}`].join("\n");
   window.open(`https://wa.me/${S.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank");
   /* order bhejne ke baad cart khali */
-  Object.keys(cart).forEach(id=>{if(!ordered.includes(+id))ordered.push(+id);delete margins[id]});
+  Object.keys(cart).forEach(id=>{const q=+pid(id);if(!ordered.includes(q))ordered.push(q);delete margins[q]});
   save("kirana_ordered",ordered);if(!Object.keys(margins).length)ref=null;saveRef();
   ticked.clear();cart={};$("#fNote").value="";
   refresh();
@@ -259,20 +289,20 @@ function fillCatSelect(sel){
 }
 function clearForm(){
   $("#aId").value="";$("#aName").value="";$("#aPrice").value="";$("#aUnit").value="";$("#aImg").value="";$("#aStock").checked=true;
-  fillCatSelect();$("#admTitle").textContent="Naya Product Jodo";
+  fillCatSelect();sizeUI(guessType($("#aCat").value),null);$("#admTitle").textContent="Naya Product Jodo";
 }
 function persist(){save("kirana_products",products);cleanCart();save("kirana_cart",cart);renderGrid();renderBar();renderAdm()}
 function renderAdm(){
   const f=$("#aFind").value.trim().toLowerCase();
   const list=products.filter(p=>!f||p.name.toLowerCase().includes(f)||p.category.toLowerCase().includes(f));
   $("#pCount").textContent=products.length;
-  $("#admList").innerHTML=list.map(p=>`<div class="ar"><div class="nm"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${esc(p.unit)} • ${inr(p.price)} • ${p.inStock?"✅ Stock":"🚫 Khatam"}</small></div>
+  $("#admList").innerHTML=list.map(p=>`<div class="ar"><div class="nm"><b>${esc(p.name)}</b><br><small>${esc(p.category)} • ${esc(p.unit)} • ${inr(p.price)} • ${p.inStock?"✅ Stock":"🚫 Khatam"}${hasSizes(p)?` • 📏 ${esc(p.sizes.join(", "))}`:""}</small></div>
   <button data-ae="${p.id}">✏️</button><button data-as="${p.id}">${p.inStock?"🚫":"✅"}</button><button data-ad="${p.id}">🗑️</button></div>`).join("")||`<p class="hint">Koi product nahi.</p>`;
 }
 $("#aFind").addEventListener("input",renderAdm);
 $("#admList").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.ae){const p=byId(b.dataset.ae);fillCatSelect(p.category);$("#aId").value=p.id;$("#aName").value=p.name;$("#aPrice").value=p.price;$("#aUnit").value=p.unit;$("#aImg").value=p.image||"";$("#aStock").checked=p.inStock;$("#admTitle").textContent="Edit: "+p.name;$("#admForm").scrollIntoView({behavior:"smooth"})}
+  if(b.dataset.ae){const p=byId(b.dataset.ae);fillCatSelect(p.category);$("#aId").value=p.id;$("#aName").value=p.name;$("#aPrice").value=p.price;$("#aUnit").value=p.unit;$("#aImg").value=p.image||"";$("#aStock").checked=p.inStock;sizeUI(hasSizes(p)?(p.sizeType||guessType(p.category)||"cloth"):guessType(p.category),hasSizes(p)?p.sizes:null);$("#admTitle").textContent="Edit: "+p.name;$("#admForm").scrollIntoView({behavior:"smooth"})}
   else if(b.dataset.as){const p=byId(b.dataset.as);p.inStock=!p.inStock;persist()}
   else if(b.dataset.ad){const p=byId(b.dataset.ad);if(confirm(`"${p.name}" delete karein?`)){products=products.filter(x=>x.id!=p.id);persist()}}
 });
@@ -280,13 +310,32 @@ $("#aSave").addEventListener("click",()=>{
   const name=$("#aName").value.trim(),price=parseFloat($("#aPrice").value),unit=$("#aUnit").value.trim(),category=$("#aCat").value;
   if(!cats.length)return toast("Pehle Categories tab me category banayein");
   if(!name||isNaN(price)||price<0||!unit)return toast("Naam, price aur unit zaroori hain");
+  const sz=readSizes();
+  if(sz.type&&!sz.sizes.length)return toast("Kam se kam ek size chuniye");
   const data={name,category,price,unit,image:$("#aImg").value.trim(),inStock:$("#aStock").checked};
+  if(sz.sizes.length){data.sizeType=sz.type;data.sizes=sz.sizes}
   const id=$("#aId").value;
-  if(id){Object.assign(byId(id),data)}
+  if(id){const p=byId(id);Object.assign(p,data);if(!sz.sizes.length){delete p.sizes;delete p.sizeType}}
   else{products.push({id:Math.max(0,...products.map(p=>p.id))+1,...data})}
   persist();clearForm();toast("✅ Save ho gaya");
 });
 $("#aClear").addEventListener("click",clearForm);
+/* size options (admin) */
+function sizeUI(type,sizes){
+  $("#aSizeType").value=type||"";
+  const set=SIZE_SETS[type]||[],have=sizes?new Set(sizes):null;
+  $("#aSizeOpts").innerHTML=set.map(s=>`<label class="szck"><input type="checkbox" value="${esc(s)}" ${(!have||have.has(s))?"checked":""}><span>${esc(s)}</span></label>`).join("");
+  $("#aSizeX").value=sizes?sizes.filter(s=>!set.includes(s)).join(", "):"";
+  $("#aSizeMore").style.display=type?"block":"none";
+}
+function readSizes(){
+  const t=$("#aSizeType").value;if(!t)return{type:"",sizes:[]};
+  const a=[...document.querySelectorAll("#aSizeOpts input:checked")].map(i=>i.value);
+  const x=$("#aSizeX").value.split(/[,\n]/).map(s=>s.replace(/~/g,"").trim()).filter(s=>s&&s.length<=12);
+  return{type:t,sizes:[...new Set([...a,...x])].slice(0,20)};
+}
+$("#aSizeType").addEventListener("change",()=>sizeUI($("#aSizeType").value,null));
+$("#aCat").addEventListener("change",()=>sizeUI(guessType($("#aCat").value),null));
 
 /* --- categories --- */
 function saveCats(){save("kirana_cats",cats);if(cat!=="All"&&!cats.includes(cat))cat="All";renderChips();renderGrid();renderCats();fillCatSelect()}
@@ -509,8 +558,8 @@ document.querySelector('[data-close="resOv"]').addEventListener("click",syncTick
 $("#resOv").addEventListener("click",e=>{if(e.target===$("#resOv"))syncTick()});
 $("#refAll").addEventListener("click",()=>{clearFocus();renderGrid()});
 function resLines(){
-  if(!S.RESELL_ON||!ref||!Object.keys(cart).some(id=>margins[id]!==undefined))return[];
-  let m=0;for(const id in cart)m+=(margins[id]||0)*cart[id];
+  if(!S.RESELL_ON||!ref||!Object.keys(cart).some(id=>margins[pid(id)]!==undefined))return[];
+  let m=0;for(const id in cart)m+=(margins[pid(id)]||0)*cart[id];
   const t=totals();
   return["🤝 *RESELL ORDER*",`Reseller: ${ref.name} (${ref.phone})`,`Reseller UPI: ${ref.upi||"-"}`,`Dukan ka maal: ${inr(t.sub-m)}`,`Reseller margin: ${inr(m)}`,""];
 }
@@ -557,7 +606,7 @@ $("#rCopy").addEventListener("click",()=>{
 $("#rSelf").addEventListener("click",()=>{
   const r=resInput();if(!r)return;
   margins[r.p.id]=r.m;ref={name:r.name,phone:r.phone,upi:r.upi,link:false};saveRef();
-  if(!cart[r.p.id])cart[r.p.id]=1;ticked.add(+r.p.id);
+  if(!inCart(r.p.id)&&!hasSizes(r.p))cart[r.p.id]=1;ticked.add(+r.p.id);
   refresh();$("#resOv").classList.remove("open");renderCart();$("#cartOv").classList.add("open");
   toast("✅ Cart me jud gaya - apne customer ka pata bharein");
 });
