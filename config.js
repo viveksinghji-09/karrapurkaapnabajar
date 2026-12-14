@@ -228,5 +228,37 @@ const PRODUCTS = [
    "11",
    "12"
   ]
+ },
+ {
+  "id": 48,
+  "name": "Men's Navy Check Shirt",
+  "category": "Clothes/कपड़े",
+  "price": 250,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/7xWNbgK6/file-00000000904882118002d76332fabb1f.png",
+  "inStock": true,
+  "sizeType": "cloth",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
+ },
+ {
+  "id": 49,
+  "name": "Men's Olive Green Stripe Shirt",
+  "category": "Clothes/कपड़े",
+  "price": 250,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/Pzjk2MM7/file-00000000c32c821182f2c2194991977d.png",
+  "inStock": true,
+  "sizeType": "cloth",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL"
+  ]
  }
 ];
