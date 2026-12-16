@@ -260,5 +260,95 @@ const PRODUCTS = [
    "L",
    "XL"
   ]
+ },
+ {
+  "id": 50,
+  "name": "🥳 Party Bumb 💥",
+  "category": "Stationery/स्टेशनरी",
+  "price": 100,
+  "unit": "2pc",
+  "image": "https://i.ibb.co/Y7J6fw22/IMG-20261216-WA0003.jpg",
+  "inStock": true
+ },
+ {
+  "id": 51,
+  "name": "Glass Bottle",
+  "category": "Stationery/स्टेशनरी",
+  "price": 80,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/WNLssPym/IMG-20261216-WA0009.jpg",
+  "inStock": true
+ },
+ {
+  "id": 52,
+  "name": "Remote Control Car",
+  "category": "Electronics",
+  "price": 300,
+  "unit": "1pc",
+  "image": "https://m.media-amazon.com/images/I/71MdGtz3SGL.jpg",
+  "inStock": true
+ },
+ {
+  "id": 53,
+  "name": "Bottles",
+  "category": "Stationery/स्टेशनरी",
+  "price": 120,
+  "unit": "4pc",
+  "image": "https://i.ibb.co/xS3zgNxh/IMG-20261216-WA0004.jpg",
+  "inStock": true
+ },
+ {
+  "id": 54,
+  "name": "Plastic Bottle",
+  "category": "Stationery/स्टेशनरी",
+  "price": 30,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/NnsHJ6Jp/file-00000000cd2882119e56cbed8baef86d.png",
+  "inStock": true
+ },
+ {
+  "id": 55,
+  "name": "Kids Alfabets ABCDE",
+  "category": "Stationery/स्टेशनरी",
+  "price": 100,
+  "unit": "1pc",
+  "image": "https://m.media-amazon.com/images/I/71UenKVcXLL.jpg",
+  "inStock": true
+ },
+ {
+  "id": 56,
+  "name": "Pink Labubu Money Bank",
+  "category": "Stationery/स्टेशनरी",
+  "price": 250,
+  "unit": "1pc",
+  "image": "https://m.media-amazon.com/images/I/61hMWTk2UCL._AC_UF894,1000_QL80_.jpg",
+  "inStock": true
+ },
+ {
+  "id": 57,
+  "name": "Dorimone Pencile Box",
+  "category": "Stationery/स्टेशनरी",
+  "price": 120,
+  "unit": "1pc",
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDRXgw-MbSPzbs3MwsAbq3_G4qAEalTcE01PFuSsGeuHj9YI-AK24Yen9z&s=10",
+  "inStock": true
+ },
+ {
+  "id": 58,
+  "name": "LCD DROWING PEN CASE",
+  "category": "Electronics",
+  "price": 180,
+  "unit": "1pc",
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7wEGiPyvWkkkgNRE0VvdUqz9oSY4RMfLUExmapnvMIkA9pcpI2w5DV4DN&s=10",
+  "inStock": true
+ },
+ {
+  "id": 59,
+  "name": "Cherry fruit Queen",
+  "category": "Stationery/स्टेशनरी",
+  "price": 30,
+  "unit": "1pc",
+  "image": "https://m.media-amazon.com/images/I/610wcE+RFWL.jpg",
+  "inStock": true
  }
 ];
