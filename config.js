@@ -15,7 +15,7 @@ const ROAD_FACTOR = 1.3;
 const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const CATEGORIES = ["Electronics","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
+const CATEGORIES = ["Electronics","Jewellery","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
 const P = t => t;
 const PRODUCTS = [
  {
@@ -349,6 +349,60 @@ const PRODUCTS = [
   "price": 30,
   "unit": "1pc",
   "image": "https://m.media-amazon.com/images/I/610wcE+RFWL.jpg",
+  "inStock": true
+ },
+ {
+  "id": 60,
+  "name": "Kangan",
+  "category": "Jewellery",
+  "price": 80,
+  "unit": "2 Unit 1Pc",
+  "image": "https://i.ibb.co/gZ81kdMH/IMG-20261226-WA0012-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 61,
+  "name": "Handmade Jewellery",
+  "category": "Jewellery",
+  "price": 75,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/5WGqBZfH/IMG-20261226-WA0009-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 62,
+  "name": "Handmade Kangan",
+  "category": "Jewellery",
+  "price": 90,
+  "unit": "2 Unit 1pc",
+  "image": "https://i.ibb.co/p6pXtZkX/IMG-20261226-WA0006-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 63,
+  "name": "Handmade Haar",
+  "category": "Jewellery",
+  "price": 75,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/NgktJ4n0/IMG-20261226-WA0008-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 64,
+  "name": "Handmade Jewellery",
+  "category": "Jewellery",
+  "price": 70,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/M57GbsqX/IMG-20261226-WA0011-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 65,
+  "name": "Handmade Mala",
+  "category": "Jewellery",
+  "price": 75,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/sd6G849k/IMG-20261226-WA0010-2.jpg",
   "inStock": true
  }
 ];
