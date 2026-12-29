@@ -11,6 +11,9 @@
 <header>
   <h1 id="logo"></h1>
   <p id="tag"></p>
+  <button id="reqBtn" type="button" aria-label="Jo saman nahi mila, wo mangwao">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
+  </button>
   <div id="sw">
     <input id="search" type="search" placeholder="🔍 Search / खोजें: aata, dal, maggi..." autocomplete="off">
     <div id="sug"></div>
@@ -31,11 +34,13 @@
   <div class="bill" id="bill"></div>
   <div class="warn" id="minWarn"></div>
   <h2 style="font-size:16px;margin-top:6px">📋 Delivery Details / डिलीवरी जानकारी</h2>
+  <div class="adrbox"></div>
   <label>Naam / नाम *</label><input type="text" id="fName" autocomplete="name">
   <label>Phone / फ़ोन *</label><input type="tel" id="fPhone" maxlength="10" inputmode="numeric" autocomplete="tel">
   <label>Pura pata / पूरा पता (house, gali, landmark) *</label><textarea id="fAddr"></textarea>
   <button class="btn alt" id="locBtn" type="button">📍 Meri location use karo / मेरी लोकेशन</button>
   <div id="locMsg"></div>
+  <button class="btn alt asave" type="button">💾 Ye address save karo</button>
   <label>Payment / भुगतान</label>
   <div class="pay">
     <label><input type="radio" name="pay" value="Cash on Delivery" checked><span>💵 COD<br>कैश</span></label>
@@ -45,6 +50,27 @@
   <div id="payBox"></div>
   <label>Note (optional) / संदेश</label><textarea id="fNote" placeholder="जैसे: घंटी न बजाएँ, 6 बजे के बाद दें"></textarea>
   <button class="btn wa" id="waBtn">WhatsApp par order bhejo / ऑर्डर भेजें</button>
+</div></div>
+
+<!-- REQUEST SHEET -->
+<div class="ov" id="reqOv"><div class="sheet">
+  <h2>💬 Saman mangwao / सामान मंगवाएँ <button class="x" data-close="reqOv" type="button">✕</button></h2>
+  <div class="hint">Jo product app me nahi hai, uski jankari bhejein. Dukan rate aur availability confirm karegi.</div>
+  <label>Product ka naam *</label><input type="text" id="qProd">
+  <label>Category</label><select id="qCat"></select>
+  <label>Quantity / मात्रा *</label><input type="number" id="qQty" min="1" value="1" inputmode="numeric">
+  <label>Andaazan price ₹ (ek piece, optional)</label><input type="number" id="qPrice" min="0" inputmode="decimal">
+  <div class="qnote">📷 Product ki image WhatsApp par bhejein</div>
+  <label>Aur jankari (size, colour, brand)</label><textarea id="qInfo"></textarea>
+  <div class="adrbox"></div>
+  <label>Aapka naam *</label><input type="text" id="qName" autocomplete="name">
+  <label>Phone *</label><input type="tel" id="qPhone" maxlength="10" inputmode="numeric" autocomplete="tel">
+  <label>Pura pata *</label><textarea id="qAddr"></textarea>
+  <button class="btn alt" id="qLoc" type="button">📍 Meri location use karo</button>
+  <div class="hint" id="qLocMsg"></div>
+  <button class="btn alt asave" type="button">💾 Ye address save karo</button>
+  <div class="bill" id="qBill"></div>
+  <button class="btn wa" id="qSend" type="button">WhatsApp par order bhejo</button>
 </div></div>
 
 <!-- ADMIN SHEET -->
@@ -70,9 +96,13 @@
         <div id="aSizeOpts" class="szopts"></div>
         <label>Aur size (comma se alag) jaise 28, 30, Free Size</label><input type="text" id="aSizeX" placeholder="28, 30, 32">
       </div>
-      <label>Price ₹</label><input type="number" id="aPrice" min="0" inputmode="decimal">
+      <label>Price ₹ (bechne ka rate)</label><input type="number" id="aPrice" min="0" inputmode="decimal">
+      <label>MRP ₹ (optional, discount dikhane ke liye)</label><input type="number" id="aMrp" min="0" inputmode="decimal">
       <label>Unit (1 kg, 500 ml)</label><input type="text" id="aUnit">
-      <label>Image URL (https)</label><input type="url" id="aImg">
+      <label>📷 Product ki photos (https link)</label>
+      <div id="aImgs"></div>
+      <button class="btn alt" id="aImgAdd" type="button">➕ Aur photo jodo</button>
+      <div class="hint">Jitni chaho utni photo jodo. Pehli photo main photo hogi. ⭐ dabane se koi bhi photo pehli ban jayegi.</div>
       <label>🎬 Video link (optional) - YouTube / .mp4 / Google Drive</label><input type="url" id="aVid" placeholder="https://youtu.be/...">
       <div class="hint">Video link dalne par product ki image par ▶ dikhega aur image par tap karte hi video apne aap chalega.</div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aStock" checked style="width:22px;height:22px"> Stock me hai</label>
