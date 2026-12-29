@@ -15,7 +15,7 @@ const ROAD_FACTOR = 1.3;
 const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const CATEGORIES = ["Electronics","Jewellery","Mobile Accessories","Clothes/कपड़े","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
+const CATEGORIES = ["Electronics","Jewellery","Girls Fashion","Boys Fashion","Mobile Accessories","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
 const P = t => t;
 const PRODUCTS = [
  {
@@ -175,7 +175,7 @@ const PRODUCTS = [
  {
   "id": 45,
   "name": "Wiskar Baggy Fit",
-  "category": "Clothes/कपड़े",
+  "category": "Boys Fashion",
   "price": 500,
   "unit": "1pc",
   "image": "https://i.ibb.co/nqcRxFp5/IMG-20261210-WA0006.jpg",
@@ -195,7 +195,7 @@ const PRODUCTS = [
  {
   "id": 46,
   "name": "👖 Jeans",
-  "category": "Clothes/कपड़े",
+  "category": "Boys Fashion",
   "price": 500,
   "unit": "1pc",
   "image": "https://i.ibb.co/zWVtb1bN/IMG-20261210-WA0011.jpg",
@@ -232,7 +232,7 @@ const PRODUCTS = [
  {
   "id": 48,
   "name": "Men's Navy Check Shirt",
-  "category": "Clothes/कपड़े",
+  "category": "Boys Fashion",
   "price": 250,
   "unit": "1pc",
   "image": "https://i.ibb.co/7xWNbgK6/file-00000000904882118002d76332fabb1f.png",
@@ -248,7 +248,7 @@ const PRODUCTS = [
  {
   "id": 49,
   "name": "Men's Olive Green Stripe Shirt",
-  "category": "Clothes/कपड़े",
+  "category": "Boys Fashion",
   "price": 250,
   "unit": "1pc",
   "image": "https://i.ibb.co/Pzjk2MM7/file-00000000c32c821182f2c2194991977d.png",
@@ -403,6 +403,51 @@ const PRODUCTS = [
   "price": 75,
   "unit": "1pc",
   "image": "https://i.ibb.co/sd6G849k/IMG-20261226-WA0010-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 66,
+  "name": "Serene Mock Zip 6001 | Ladies Corner",
+  "category": "Girls Fashion",
+  "price": 600,
+  "unit": "1pc",
+  "image": "https://www.ladiescorner.com.pk/cdn/shop/files/neckline-aur-fabric-close-up_65be28c5-bc98-46c4-aa51-5497ef4410d3.png?v=1797922198&width=1024",
+  "inStock": true
+ },
+ {
+  "id": 67,
+  "name": "✨ Royal Elegance, Premium Quality! ✨ 💛 Brass High Gold Necklace Set",
+  "category": "Jewellery",
+  "price": 600,
+  "unit": "1pc",
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAjwIJBX7ThbyYhv_kOsMcMK3M6-U-J2fL7A&s",
+  "inStock": true
+ },
+ {
+  "id": 68,
+  "name": "Karigari House Presents Luxury Black",
+  "category": "Girls Fashion",
+  "price": 450,
+  "unit": "1pc",
+  "image": "https://i.ibb.co/MkJ8FCyr/IMG-20261228-WA0012-2.jpg",
+  "inStock": true
+ },
+ {
+  "id": 69,
+  "name": "This is a yellow and white floral bridal",
+  "category": "Jewellery",
+  "price": 320,
+  "unit": "Flowers",
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVG3cZj7h70wwcsXG9-srsjsAt30D1Jvq2ViiPfuh33uJz2UP_PnvjQug&s=10",
+  "inStock": true
+ },
+ {
+  "id": 70,
+  "name": "OnePlus  Blutooth Wireless Z2 ANC",
+  "category": "Electronics",
+  "price": 350,
+  "unit": "1pc",
+  "image": "https://indiastarmobile.co.in/uploads/products/1790696845_z2.jpeg",
   "inStock": true
  }
 ];
