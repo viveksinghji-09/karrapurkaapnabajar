@@ -16,17 +16,20 @@ const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
 const CATEGORIES = ["Electronics","Jewellery","Girls Fashion","Boys Fashion","Mobile Accessories","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
+const CATEGORY_IMAGES = {"Mobile Accessories":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYsLIVu8fGz2yoklFBzEPZZjFtn5XwmesSGi5Hn3llqocDevNViIRcpNm&s=10","🎂 Bakery 🧁":"https://png.pngtree.com/png-clipart/20240313/original/pngtree-happy-birthday-cake-transparent-background-png-image_14578946.png","Vegitable/सब्जीया":"https://png.pngtree.com/png-clipart/20241129/original/pngtree-organic-vegetables-png-image_17417140.png","Kirana/किराना":"https://i.pinimg.com/736x/6c/a8/f0/6ca8f02f56d48f0daf38063da995e763.jpg","Stationery/स्टेशनरी":"https://png.pngtree.com/png-clipart/20250224/original/pngtree-assorted-colorful-stationery-png-image_20508688.png","➕ Health & Personal Care 🏥":"https://pngimg.com/uploads/plus/plus_PNG119.png","Electronics":"https://static.vecteezy.com/system/resources/previews/026/797/983/non_2x/led-bulbs-transparent-png.png"};
 const P = t => t;
 const PRODUCTS = [
  {
   "id": 25,
   "name": "LED Bulb 9W / बल्ब 1 Year Warrenty",
   "category": "Electronics",
-  "price": 70,
+  "price": 60,
   "unit": "1 pc",
   "image": "https://rudrabrothers.in/cdn/shop/files/Havells_9W_LED_Bulb_with_B22_Base_Warm_White_3000K.png?v=1753963862&width=1500",
   "inStock": true,
-  "video": "https://www.instagram.com/reel/Dgk66c7TVDL/?cnvx=ejNuYzU1aHFlc2d1"
+  "video": "https://www.instagram.com/reel/Dgk66c7TVDL/?cnvx=ejNuYzU1aHFlc2d1",
+  "mrp": 75,
+  "trend": "Popular"
  },
  {
   "id": 26,
@@ -93,12 +96,14 @@ const PRODUCTS = [
  },
  {
   "id": 36,
-  "name": "Cyomi Star",
+  "name": "Cyomi Star Speaker",
   "category": "Electronics",
   "price": 250,
   "unit": "1 pc",
   "image": "https://m.media-amazon.com/images/I/61Cne6jA1mL._AC_UF1000,1000_QL80_.jpg",
-  "inStock": true
+  "inStock": true,
+  "mrp": 300,
+  "trend": "Top Rated"
  },
  {
   "id": 37,
@@ -448,6 +453,12 @@ const PRODUCTS = [
   "price": 350,
   "unit": "1pc",
   "image": "https://indiastarmobile.co.in/uploads/products/1790696845_z2.jpeg",
-  "inStock": true
+  "inStock": true,
+  "mrp": 400,
+  "images": [
+   "https://indiastarmobile.co.in/uploads/products/1790696845_z2.jpeg",
+   "https://cdn2.clevup.in/306565/SKU-7099_0-1788954327697.webp?format=webp"
+  ],
+  "trend": "New"
  }
 ];
