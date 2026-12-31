@@ -871,21 +871,3 @@ document.addEventListener("click",e=>{
 const lastAddr=addrs.find(a=>a.id===addrSel);
 if(lastAddr)useAddr(lastAddr);else renderAddrs();
 
-/* ================= VOICE SEARCH ================= */
-(()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=$("#micBtn");
-  let rec=null;
-  btn.addEventListener("click",()=>{
-    if(!SR)return toast("🎤 Is browser me voice search nahi chalta, Chrome me kholein");
-    if(rec){rec.stop();return}
-    const r=new SR();r.lang="hi-IN";r.interimResults=false;r.maxAlternatives=1;
-    r.onresult=e=>{
-      const t=e.results[0][0].transcript.replace(/[.,!?।]+$/g,"").trim();
-      if(!t)return;
-      const box=$("#search");box.value=t;box.dispatchEvent(new Event("input"));
-    };
-    r.onerror=e=>toast(e.error==="not-allowed"?"🎤 Mic ki permission dijiye":"🎤 Awaaz samajh nahi aayi, dobara bolein");
-    r.onend=()=>{rec=null;btn.classList.remove("on")};
-    try{r.start();rec=r;btn.classList.add("on");toast("🎤 Boliye...")}catch(e){toast("🎤 Mic chalu nahi hua")}
-  });
-})();
