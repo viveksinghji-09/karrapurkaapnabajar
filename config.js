@@ -6,7 +6,7 @@ const FREE_DELIVERY_ABOVE = 499;
 const MIN_ORDER = 99;
 const UPI_ID = "8770160247@ybl";
 const QR_IMAGE_URL = "https://i.ibb.co/QjQkbsvG/Account-QRCode-Union-Bank-Of-India-3042-LIGHT-THEME-2.jpg";
-const PROMO_IMAGES = [{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png\"","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"},{"img":"https://i.ibb.co/Ndjg7M91/file-0000000061a8820790e80cad0f6a8a10.png","link":"https://www.instagram.com/karrapur_ka_apna_bajar?avpt=MWVoa3B0NHE0emYwaw=="}];
+const PROMO_IMAGES = [{"img":"https://i.ibb.co/F40v9NsZ/file-0000000072f49211ac72bb6de32b9cfc.png","link":""},{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2 ‎"}];
 const RESELL_ON = true;
 const RESELL_MAX = 15;
 const DISTANCE_ON = true;
@@ -15,8 +15,8 @@ const ROAD_FACTOR = 1.3;
 const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
-const CATEGORIES = ["Electronics","Jewellery","Girls Fashion","Boys Fashion","Mobile Accessories","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
-const CATEGORY_IMAGES = {"Mobile Accessories":"https://png.pngtree.com/png-clipart/20250106/original/pngtree-stylish-mobile-phone-with-headphones-tech-accessories-for-everyday-use-png-image_19792395.png","🎂 Bakery 🧁":"https://png.pngtree.com/png-clipart/20240313/original/pngtree-happy-birthday-cake-transparent-background-png-image_14578946.png","Vegitable/सब्जीया":"https://png.pngtree.com/png-clipart/20241129/original/pngtree-organic-vegetables-png-image_17417140.png","Kirana/किराना":"https://i.pinimg.com/736x/6c/a8/f0/6ca8f02f56d48f0daf38063da995e763.jpg","Stationery/स्टेशनरी":"https://png.pngtree.com/png-clipart/20250224/original/pngtree-assorted-colorful-stationery-png-image_20508688.png","➕ Health & Personal Care 🏥":"https://static.vecteezy.com/system/resources/thumbnails/054/484/023/small/red-cross-day-international-free-png.png","Electronics":"https://static.vecteezy.com/system/resources/previews/026/797/983/non_2x/led-bulbs-transparent-png.png","Jewellery":"https://png.pngtree.com/png-clipart/20250415/original/pngtree-indian-gold-jewellery-set-png-image_20711595.png","Boys Fashion":"https://png.pngtree.com/png-clipart/20250308/original/pngtree-boys-fashion-essentials-must-have-clothing-pieces-png-image_20603528.png","Slippers & Shoes":"https://static.vecteezy.com/system/resources/thumbnails/035/241/889/small_2x/ai-generated-pair-of-slippers-isolated-on-transparent-background-free-png.png","All":"https://png.pngtree.com/png-vector/20261125/ourmid/pngtree-glossy-red-shopping-bag-with-gold-handles-3d-render-png-image_20375793.webp"};
+const CATEGORIES = ["Electronics","Jewellery","Girls Fashion","Boys Fashion","Mobile Accessories","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","Health & Personal Care"];
+const CATEGORY_IMAGES = {"Mobile Accessories":"https://png.pngtree.com/png-clipart/20250106/original/pngtree-stylish-mobile-phone-with-headphones-tech-accessories-for-everyday-use-png-image_19792395.png","🎂 Bakery 🧁":"https://png.pngtree.com/png-clipart/20240313/original/pngtree-happy-birthday-cake-transparent-background-png-image_14578946.png","Vegitable/सब्जीया":"https://png.pngtree.com/png-clipart/20241129/original/pngtree-organic-vegetables-png-image_17417140.png","Kirana/किराना":"https://i.pinimg.com/736x/6c/a8/f0/6ca8f02f56d48f0daf38063da995e763.jpg","Stationery/स्टेशनरी":"https://png.pngtree.com/png-clipart/20250224/original/pngtree-assorted-colorful-stationery-png-image_20508688.png","Electronics":"https://static.vecteezy.com/system/resources/previews/026/797/983/non_2x/led-bulbs-transparent-png.png","Jewellery":"https://png.pngtree.com/png-clipart/20250415/original/pngtree-indian-gold-jewellery-set-png-image_20711595.png","Boys Fashion":"https://png.pngtree.com/png-clipart/20250308/original/pngtree-boys-fashion-essentials-must-have-clothing-pieces-png-image_20603528.png","Slippers & Shoes":"https://static.vecteezy.com/system/resources/thumbnails/035/241/889/small_2x/ai-generated-pair-of-slippers-isolated-on-transparent-background-free-png.png","All":"https://png.pngtree.com/png-vector/20261125/ourmid/pngtree-glossy-red-shopping-bag-with-gold-handles-3d-render-png-image_20375793.webp","Health & Personal Care":"https://png.pngtree.com/png-clipart/20221028/ourmid/pngtree-health-symbol-and-vectors-png-image_6400838.png"};
 const P = t => t;
 const PRODUCTS = [
  {
@@ -55,8 +55,12 @@ const PRODUCTS = [
   "category": "Electronics",
   "price": 4200,
   "unit": "1",
-  "image": "https://5.imimg.com/data5/SELLER/Default/2025/1/480777259/KM/BC/WV/43166315/24inch-crown-smart-led-tv.jpeg",
-  "inStock": true
+  "image": "https://5.imimg.com/data5/SELLER/Default/2022/4/XV/GT/FZ/29094786/17-inch-hd-led-tv.jpg",
+  "inStock": true,
+  "images": [
+   "https://5.imimg.com/data5/SELLER/Default/2022/4/XV/GT/FZ/29094786/17-inch-hd-led-tv.jpg",
+   "https://5.imimg.com/data5/SELLER/Default/2025/1/480777259/KM/BC/WV/43166315/24inch-crown-smart-led-tv.jpeg"
+  ]
  },
  {
   "id": 32,
@@ -121,7 +125,9 @@ const PRODUCTS = [
   "price": 320,
   "unit": "1 pc",
   "image": "https://m.media-amazon.com/images/I/61wtJszaHuL.jpg",
-  "inStock": true
+  "inStock": true,
+  "mrp": 399,
+  "trend": "Popular"
  },
  {
   "id": 39,
@@ -146,7 +152,7 @@ const PRODUCTS = [
  {
   "id": 41,
   "name": "A.P Laal Baam",
-  "category": "➕ Health & Personal Care 🏥",
+  "category": "Health & Personal Care",
   "price": 40,
   "unit": "12 gm",
   "image": "https://images.apollo247.in/pub/media/catalog/product/A/P/APS0038_1.jpg",
@@ -155,7 +161,7 @@ const PRODUCTS = [
  {
   "id": 42,
   "name": "Himalya Baby Powder",
-  "category": "➕ Health & Personal Care 🏥",
+  "category": "Health & Personal Care",
   "price": 50,
   "unit": "50gm",
   "image": "https://annachy-prod-assets.annachy.com/pims/products-v1/BC00038050G_2-image1_v1777883788050.webp",
@@ -164,7 +170,7 @@ const PRODUCTS = [
  {
   "id": 43,
   "name": "VpoRub Vicks",
-  "category": "➕ Health & Personal Care 🏥",
+  "category": "Health & Personal Care",
   "price": 60,
   "unit": "10ml",
   "image": "https://www.genmed.in/uploads/product/main/202412/5994_1_4593.png",
@@ -173,7 +179,7 @@ const PRODUCTS = [
  {
   "id": 44,
   "name": "BabyRub Vicks",
-  "category": "➕ Health & Personal Care 🏥",
+  "category": "Health & Personal Care",
   "price": 60,
   "unit": "10ml",
   "image": "https://m.media-amazon.com/images/I/51Btb2s4qBL.jpg",
@@ -451,7 +457,7 @@ const PRODUCTS = [
  {
   "id": 70,
   "name": "OnePlus  Blutooth Wireless Z2 ANC",
-  "category": "Electronics",
+  "category": "Mobile Accessories",
   "price": 350,
   "unit": "1pc",
   "image": "https://indiastarmobile.co.in/uploads/products/1790696845_z2.jpeg",
@@ -462,5 +468,52 @@ const PRODUCTS = [
    "https://cdn2.clevup.in/306565/SKU-7099_0-1788954327697.webp?format=webp"
   ],
   "trend": "New"
+ },
+ {
+  "id": 71,
+  "name": "Jhatka Matchin Charger",
+  "category": "Electronics",
+  "price": 280,
+  "unit": "Black Colour",
+  "image": "https://5.imimg.com/data5/ANDROID/Default/2025/5/509629759/AL/OE/GK/29007202/product-jpeg.jpg",
+  "inStock": true,
+  "mrp": 365,
+  "images": [
+   "https://5.imimg.com/data5/ANDROID/Default/2025/5/509629759/AL/OE/GK/29007202/product-jpeg.jpg",
+   "https://i.ibb.co/CKwcNhpN/IMG-20261231-170044524-HDR.jpg",
+   "https://i.ibb.co/bhJL83c/IMG-20261231-170154718.jpg"
+  ]
+ },
+ {
+  "id": 72,
+  "name": "DTH Remote",
+  "category": "Electronics",
+  "price": 50,
+  "unit": "1 Remote + 2 Battry",
+  "image": "https://cdn2.clevup.in/16980/vev-dvb-remote-control-655-compatible-for-free-dis-1702018774224_SKU-0346_0.png?format=webp",
+  "inStock": true,
+  "trend": "New"
+ },
+ {
+  "id": 73,
+  "name": "3.7V 2000mAh Li-ion Lithium-Ion Rechargeable Battery",
+  "category": "Electronics",
+  "price": 60,
+  "unit": "1 pc",
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNvSsyIaoqwcFHO6UlykVvQg6tCw4ZiEq-qop76QTBi7ApDLyqH3JJ4_g&s=10",
+  "inStock": true,
+  "mrp": 70,
+  "trend": "Best Seller"
+ },
+ {
+  "id": 74,
+  "name": "35W Electric Soldering Iron",
+  "category": "Electronics",
+  "price": 100,
+  "unit": "1 pc",
+  "image": "https://m.media-amazon.com/images/I/31yDLyA34nL._AC_UF1000,1000_QL80_.jpg",
+  "inStock": true,
+  "mrp": 250,
+  "trend": "Top Rated"
  }
 ];
