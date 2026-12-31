@@ -16,7 +16,7 @@ const SHOP_LAT = 23.946437;
 const SHOP_LNG = 78.865335;
 const ADMIN_PASSWORD = "Vivek@2580369147";
 const CATEGORIES = ["Electronics","Jewellery","Girls Fashion","Boys Fashion","Mobile Accessories","🎂 Bakery 🧁","Vegitable/सब्जीया","Slippers & Shoes","Kirana/किराना","Stationery/स्टेशनरी","➕ Health & Personal Care 🏥"];
-const CATEGORY_IMAGES = {"Mobile Accessories":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYsLIVu8fGz2yoklFBzEPZZjFtn5XwmesSGi5Hn3llqocDevNViIRcpNm&s=10","🎂 Bakery 🧁":"https://png.pngtree.com/png-clipart/20240313/original/pngtree-happy-birthday-cake-transparent-background-png-image_14578946.png","Vegitable/सब्जीया":"https://png.pngtree.com/png-clipart/20241129/original/pngtree-organic-vegetables-png-image_17417140.png","Kirana/किराना":"https://i.pinimg.com/736x/6c/a8/f0/6ca8f02f56d48f0daf38063da995e763.jpg","Stationery/स्टेशनरी":"https://png.pngtree.com/png-clipart/20250224/original/pngtree-assorted-colorful-stationery-png-image_20508688.png","➕ Health & Personal Care 🏥":"https://pngimg.com/uploads/plus/plus_PNG119.png","Electronics":"https://static.vecteezy.com/system/resources/previews/026/797/983/non_2x/led-bulbs-transparent-png.png"};
+const CATEGORY_IMAGES = {"Mobile Accessories":"https://png.pngtree.com/png-clipart/20250106/original/pngtree-stylish-mobile-phone-with-headphones-tech-accessories-for-everyday-use-png-image_19792395.png","🎂 Bakery 🧁":"https://png.pngtree.com/png-clipart/20240313/original/pngtree-happy-birthday-cake-transparent-background-png-image_14578946.png","Vegitable/सब्जीया":"https://png.pngtree.com/png-clipart/20241129/original/pngtree-organic-vegetables-png-image_17417140.png","Kirana/किराना":"https://i.pinimg.com/736x/6c/a8/f0/6ca8f02f56d48f0daf38063da995e763.jpg","Stationery/स्टेशनरी":"https://png.pngtree.com/png-clipart/20250224/original/pngtree-assorted-colorful-stationery-png-image_20508688.png","➕ Health & Personal Care 🏥":"https://static.vecteezy.com/system/resources/thumbnails/054/484/023/small/red-cross-day-international-free-png.png","Electronics":"https://static.vecteezy.com/system/resources/previews/026/797/983/non_2x/led-bulbs-transparent-png.png","Jewellery":"https://png.pngtree.com/png-clipart/20250415/original/pngtree-indian-gold-jewellery-set-png-image_20711595.png","Boys Fashion":"https://png.pngtree.com/png-clipart/20250308/original/pngtree-boys-fashion-essentials-must-have-clothing-pieces-png-image_20603528.png","Slippers & Shoes":"https://static.vecteezy.com/system/resources/thumbnails/035/241/889/small_2x/ai-generated-pair-of-slippers-isolated-on-transparent-background-free-png.png","All":"https://png.pngtree.com/png-vector/20261125/ourmid/pngtree-glossy-red-shopping-bag-with-gold-handles-3d-render-png-image_20375793.webp"};
 const P = t => t;
 const PRODUCTS = [
  {
@@ -130,7 +130,9 @@ const PRODUCTS = [
   "price": 350,
   "unit": "1 pc",
   "image": "https://m.media-amazon.com/images/I/71bmdkagOtL._AC_UF1000,1000_QL80_.jpg",
-  "inStock": true
+  "inStock": true,
+  "mrp": 430,
+  "trend": "Best Seller"
  },
  {
   "id": 40,
