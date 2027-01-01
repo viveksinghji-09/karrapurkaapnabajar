@@ -6,7 +6,7 @@ const FREE_DELIVERY_ABOVE = 499;
 const MIN_ORDER = 99;
 const UPI_ID = "8770160247@ybl";
 const QR_IMAGE_URL = "https://i.ibb.co/QjQkbsvG/Account-QRCode-Union-Bank-Of-India-3042-LIGHT-THEME-2.jpg";
-const PROMO_IMAGES = [{"img":"https://i.ibb.co/F40v9NsZ/file-0000000072f49211ac72bb6de32b9cfc.png","link":""},{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2 ‎"}];
+const PROMO_IMAGES = [{"img":"https://i.ibb.co/F40v9NsZ/file-0000000072f49211ac72bb6de32b9cfc.png","link":""},{"img":"https://i.ibb.co/7J1SWfk6/file-000000006aa892108068b18d9ffb8e59.png","link":""},{"img":"https://i.ibb.co/wFF9sYkR/file-000000001a2c8211bf5e4a3090e8fdd3.png","link":"https://chat.whatsapp.com/KRXYeBNYlrWCwXHdTfpxoG?s=cl&p=a&iam=2"}];
 const RESELL_ON = true;
 const RESELL_MAX = 15;
 const DISTANCE_ON = true;
